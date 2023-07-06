@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 6.2
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 3.0.1 =
+* Fixed: Minor CSS/JS issues in the backend
 
 = 3.0.0 =
 * Added: New tooltip library to show attribute's name, description, image, etc.
