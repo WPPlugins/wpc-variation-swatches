@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 6.2
-Stable tag: 3.0.1
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +36,8 @@ Visit our [live demo](https://demo.wpclever.net/wpcvs/ "live demo") here to see 
 - Compatible display when added as Bought Together or Force Sells items
 - Optimized for supporting better display in RTL languages
 - WPML compatible for building multilingual sites
+
+Wanna save your precious time working on variations? Try our brand-new free plugin [WPC Variation Bulk Editor](https://wordpress.org/plugins/wpc-variation-bulk-editor/) and [WPC Variation Duplicator](https://wordpress.org/plugins/wpc-variation-duplicator/).
 
 = Various Selector Types On A Page =
 
@@ -73,6 +75,10 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 3.1.0 =
+* Added: Replace product name/price/description on single product page
+* Updated: Optimized the code
 
 = 3.0.1 =
 * Fixed: Minor CSS/JS issues in the backend

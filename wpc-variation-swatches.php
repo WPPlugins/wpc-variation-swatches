@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 3.0.1
+Version: 3.1.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.0.1' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.1.0' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -91,6 +91,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						], 10, 3 );
 					}
 
+					add_filter( 'woocommerce_post_class', [ $this, 'post_class' ], 99 );
 					add_filter( 'woocommerce_dropdown_variation_attribute_options_html', [
 						$this,
 						'variation_attribute_options_html'
@@ -118,6 +119,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					add_action( 'wp_ajax_nopriv_wpcvs_add_to_cart', [ $this, 'ajax_add_to_cart' ] );
 
 					// variation
+					add_action( 'woocommerce_product_after_variable_attributes', [ $this, 'add_fields' ], 10, 3 );
+					add_action( 'woocommerce_save_product_variation', [ $this, 'save_fields' ], 10, 2 );
 					add_filter( 'woocommerce_available_variation', [ $this, 'available_variation' ], 100, 3 );
 
 					// WPC Smart Messages
@@ -198,6 +201,27 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					wp_send_json( $data );
 				}
 
+				function add_fields( $loop, $variation_data, $variation ) {
+					echo '<div class="form-row form-row-full wpcvs-variation-settings">';
+					echo '<label>' . esc_html__( 'WPC Variation Swatches', 'wpc-variation-swatches' ) . '</label>';
+					echo '<div class="wpcvs-variation-wrap">';
+
+					woocommerce_wp_text_input( [
+						'id'    => 'wpcvs_name_' . $variation->ID,
+						'label' => esc_html__( 'Custom name', 'wpc-variation-swatches' ),
+						'name'  => 'wpcvs_name[' . $variation->ID . ']',
+						'value' => get_post_meta( $variation->ID, 'wpcvs_name', true ) ?: '',
+					] );
+
+					echo '</div></div>';
+				}
+
+				function save_fields( $post_id ) {
+					if ( isset( $_POST['wpcvs_name'][ $post_id ] ) ) {
+						update_post_meta( $post_id, 'wpcvs_name', sanitize_text_field( $_POST['wpcvs_name'][ $post_id ] ) );
+					}
+				}
+
 				function available_variation( $available, $variable, $variation ) {
 					$thumbnail_id   = $available['image_id'];
 					$thumbnail_size = apply_filters( 'woocommerce_thumbnail_size', 'woocommerce_thumbnail' );
@@ -208,6 +232,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						$available['image']['wpcvs_srcset'] = function_exists( 'wp_get_attachment_image_srcset' ) ? wp_get_attachment_image_srcset( $thumbnail_id, $thumbnail_size ) : false;
 						$available['image']['wpcvs_sizes']  = function_exists( 'wp_get_attachment_image_sizes' ) ? wp_get_attachment_image_sizes( $thumbnail_id, $thumbnail_size ) : false;
 					}
+
+					$available['wpcvs_name'] = get_post_meta( $variation->get_id(), 'wpcvs_name', true ) ?: '';
+					$available['wpcvs_desc'] = $variation->get_description();
 
 					return $available;
 				}
@@ -231,57 +258,82 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					wp_enqueue_style( 'wpcvs-frontend', WPCVS_URI . 'assets/css/frontend.css', [], WPCVS_VERSION );
 					wp_enqueue_script( 'wpcvs-frontend', WPCVS_URI . 'assets/js/frontend.js', [ 'jquery' ], WPCVS_VERSION, true );
 
-					$archive_product = apply_filters( 'wpcvs_archive_product_selector', '' );
-
-					if ( empty( $archive_product ) ) {
-						$archive_product = self::get_setting( 'archive_product', '.product' );
+					// single selector
+					if ( empty( $single_product = apply_filters( 'wpcvs_single_product_selector', '' ) ) ) {
+						$single_product = self::get_setting( 'single_product' );
 					}
 
-					$archive_image = apply_filters( 'wpcvs_archive_image_selector', '' );
-
-					if ( empty( $archive_image ) ) {
-						$archive_image = self::get_setting( 'archive_image', '.attachment-woocommerce_thumbnail' );
+					if ( empty( $single_name = apply_filters( 'wpcvs_single_name_selector', '' ) ) ) {
+						$single_name = self::get_setting( 'single_name' );
 					}
 
-					$archive_atc = apply_filters( 'wpcvs_archive_atc_selector', '' );
-
-					if ( empty( $archive_atc ) ) {
-						$archive_atc = self::get_setting( 'archive_atc', '.add_to_cart_button' );
+					if ( empty( $single_price = apply_filters( 'wpcvs_single_price_selector', '' ) ) ) {
+						$single_price = self::get_setting( 'single_price' );
 					}
 
-					$archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' );
+					if ( empty( $single_desc = apply_filters( 'wpcvs_single_desc_selector', '' ) ) ) {
+						$single_desc = self::get_setting( 'single_desc' );
+					}
 
-					if ( empty( $archive_atc_text ) ) {
-						$archive_atc_text = self::get_setting( 'archive_atc_text', '.add_to_cart_button' );
+					// archive selector
+					if ( empty( $archive_product = apply_filters( 'wpcvs_archive_product_selector', '' ) ) ) {
+						$archive_product = self::get_setting( 'archive_product' );
+					}
+
+					if ( empty( $archive_image = apply_filters( 'wpcvs_archive_image_selector', '' ) ) ) {
+						$archive_image = self::get_setting( 'archive_image' );
+					}
+
+					if ( empty( $archive_name = apply_filters( 'wpcvs_archive_name_selector', '' ) ) ) {
+						$archive_name = self::get_setting( 'archive_name' );
+					}
+
+					if ( empty( $archive_price = apply_filters( 'wpcvs_archive_price_selector', '' ) ) ) {
+						$archive_price = self::get_setting( 'archive_price' );
+					}
+
+					if ( empty( $archive_atc = apply_filters( 'wpcvs_archive_atc_selector', '' ) ) ) {
+						$archive_atc = self::get_setting( 'archive_atc' );
+					}
+
+					if ( empty( $archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' ) ) ) {
+						$archive_atc_text = self::get_setting( 'archive_atc_text' );
 					}
 
 					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', [
-							'ajax_url'         => admin_url( 'admin-ajax.php' ),
-							'nonce'            => wp_create_nonce( 'wpcvs_nonce' ),
-							'tooltip_lib'      => self::get_setting( 'tooltip_library', 'tippy' ),
-							'tooltip_pos'      => self::get_setting( 'tooltip_position', 'top' ),
-							'second_click'     => self::get_setting( 'second_click', 'no' ),
-							'archive_enable'   => self::get_setting( 'archive_enable', 'no' ),
-							'archive_product'  => ! empty( $archive_product ) ? esc_attr( $archive_product ) : '.product',
-							'archive_image'    => ! empty( $archive_image ) ? esc_attr( $archive_image ) : '.attachment-woocommerce_thumbnail',
-							'archive_atc'      => ! empty( $archive_atc ) ? esc_attr( $archive_atc ) : '.add_to_cart_button',
-							'archive_atc_text' => ! empty( $archive_atc_text ) ? esc_attr( $archive_atc_text ) : '.add_to_cart_button',
-							'add_to_cart'      => apply_filters( 'wpcvs_add_to_cart', self::localization( 'add_to_cart', esc_html__( 'Add to cart', 'wpc-variation-swatches' ) ) ),
-							'select_options'   => apply_filters( 'wpcvs_select_options', self::localization( 'select_options', esc_html__( 'Select options', 'wpc-variation-swatches' ) ) ),
-							'view_cart'        => apply_filters( 'wpcvs_view_cart', '<a href="' . wc_get_cart_url() . '" class="added_to_cart wc-forward" title="' . esc_attr( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '">' . esc_html( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '</a>' ),
+							'ajax_url'           => admin_url( 'admin-ajax.php' ),
+							'nonce'              => wp_create_nonce( 'wpcvs_nonce' ),
+							'tooltip_lib'        => self::get_setting( 'tooltip_library', 'tippy' ),
+							'tooltip_pos'        => self::get_setting( 'tooltip_position', 'top' ),
+							'second_click'       => self::get_setting( 'second_click', 'no' ),
+							'single_replacement' => self::get_setting( 'single_replacement', 'enable' ),
+							'single_product'     => ! empty( $single_product ) ? esc_attr( $single_product ) : '.product.product-type-variable',
+							'single_name'        => ! empty( $single_name ) ? esc_attr( $single_name ) : '.summary > .product_title',
+							'single_price'       => ! empty( $single_price ) ? esc_attr( $single_price ) : '.summary > .price',
+							'single_desc'        => ! empty( $single_desc ) ? esc_attr( $single_desc ) : '.summary > .woocommerce-product-details__short-description',
+							'archive_enable'     => self::get_setting( 'archive_enable', 'no' ),
+							'archive_product'    => ! empty( $archive_product ) ? esc_attr( $archive_product ) : '.product',
+							'archive_image'      => ! empty( $archive_image ) ? esc_attr( $archive_image ) : '.attachment-woocommerce_thumbnail',
+							'archive_name'       => ! empty( $archive_name ) ? esc_attr( $archive_name ) : '.woocommerce-loop-product__title',
+							'archive_price'      => ! empty( $archive_price ) ? esc_attr( $archive_price ) : '.price',
+							'archive_atc'        => ! empty( $archive_atc ) ? esc_attr( $archive_atc ) : '.add_to_cart_button',
+							'archive_atc_text'   => ! empty( $archive_atc_text ) ? esc_attr( $archive_atc_text ) : '.add_to_cart_button',
+							'add_to_cart'        => apply_filters( 'wpcvs_add_to_cart', self::localization( 'add_to_cart', esc_html__( 'Add to cart', 'wpc-variation-swatches' ) ) ),
+							'select_options'     => apply_filters( 'wpcvs_select_options', self::localization( 'select_options', esc_html__( 'Select options', 'wpc-variation-swatches' ) ) ),
+							'view_cart'          => apply_filters( 'wpcvs_view_cart', '<a href="' . wc_get_cart_url() . '" class="added_to_cart wc-forward" title="' . esc_attr( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '">' . esc_html( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '</a>' ),
 						]
 					);
 				}
 
 				function admin_scripts() {
-					$args = [
-						'placeholder_img' => wc_placeholder_img_src()
-					];
+					wp_enqueue_style( 'wpcvs-backend', WPCVS_URI . 'assets/css/backend.css', [], WPCVS_VERSION );
 					wp_enqueue_script( 'wpcvs-backend', WPCVS_URI . 'assets/js/backend.js', [
 						'jquery',
 						'wp-color-picker'
 					], WPCVS_VERSION, true );
-					wp_localize_script( 'wpcvs-backend', 'wpcvs_vars', $args );
+					wp_localize_script( 'wpcvs-backend', 'wpcvs_vars', [
+						'placeholder_img' => wc_placeholder_img_src()
+					] );
 				}
 
 				function register_settings() {
@@ -332,14 +384,15 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						</div>
 						<div class="wpclever_settings_page_content">
 							<?php if ( $active_tab === 'settings' ) {
-								$button_default   = self::get_setting( 'button_default', 'no' );
-								$second_click     = self::get_setting( 'second_click', 'no' );
-								$tooltip_position = self::get_setting( 'tooltip_position', 'top' );
-								$tooltip_library  = self::get_setting( 'tooltip_library', 'tippy' );
-								$style            = self::get_setting( 'style', 'square' );
-								$archive_enable   = self::get_setting( 'archive_enable', 'no' );
-								$archive_position = self::get_setting( 'archive_position', 'before' );
-								$archive_limit    = self::get_setting( 'archive_limit', '10' );
+								$button_default     = self::get_setting( 'button_default', 'no' );
+								$second_click       = self::get_setting( 'second_click', 'no' );
+								$tooltip_position   = self::get_setting( 'tooltip_position', 'top' );
+								$tooltip_library    = self::get_setting( 'tooltip_library', 'tippy' );
+								$style              = self::get_setting( 'style', 'square' );
+								$archive_enable     = self::get_setting( 'archive_enable', 'no' );
+								$archive_position   = self::get_setting( 'archive_position', 'before' );
+								$archive_limit      = self::get_setting( 'archive_limit', '10' );
+								$single_replacement = self::get_setting( 'single_replacement', 'enable' );
 								?>
 								<form method="post" action="options.php">
 									<table class="form-table">
@@ -403,7 +456,53 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 										</tr>
 										<tr class="heading">
 											<th colspan="2">
-												<?php esc_html_e( 'Shop/ Archive', 'wpc-variation-swatches' ); ?>
+												<?php esc_html_e( 'Single Product', 'wpc-variation-swatches' ); ?>
+											</th>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Replacement', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[single_replacement]">
+													<option value="enable" <?php selected( $single_replacement, 'enable' ); ?>><?php esc_html_e( 'Enable', 'wpc-variation-swatches' ); ?></option>
+													<option value="disable" <?php selected( $single_replacement, 'disable' ); ?>><?php esc_html_e( 'Disable', 'wpc-variation-swatches' ); ?></option>
+												</select>
+												<span class="description"><?php esc_html_e( 'Enable it to replace the product name/price/description when choosing variations.', 'wpc-variation-swatches' ); ?></span>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Selector', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<ul class="wpcvs-selectors">
+													<li>
+														<label><?php printf( esc_html__( 'Product wrapper selector. Default: %s', 'wpc-variation-swatches' ), '<code>.product.product-type-variable</code>' ); ?></label>
+														<?php $single_product = apply_filters( 'wpcvs_single_product_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[single_product]" value="<?php echo esc_attr( ! empty( $single_product ) ? $single_product : self::get_setting( 'single_product' ) ); ?>"
+															<?php echo( ! empty( $single_product ) ? 'readonly' : 'placeholder=".product.product-type-variable"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Product name selector. Default: %s', 'wpc-variation-swatches' ), '<code>.summary > .product_title</code>' ); ?></label>
+														<?php $single_name = apply_filters( 'wpcvs_single_name_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[single_name]" value="<?php echo esc_attr( ! empty( $single_name ) ? $single_name : self::get_setting( 'single_name' ) ); ?>"
+															<?php echo( ! empty( $single_name ) ? 'readonly' : 'placeholder=".summary > .product_title"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Product price selector. Default: %s', 'wpc-variation-swatches' ), '<code>.summary > .price</code>' ); ?></label>
+														<?php $single_price = apply_filters( 'wpcvs_single_price_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[single_price]" value="<?php echo esc_attr( ! empty( $single_price ) ? $single_price : self::get_setting( 'single_price' ) ); ?>"
+															<?php echo( ! empty( $single_price ) ? 'readonly' : 'placeholder=".summary > .price"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Product short description selector. Default: %s', 'wpc-variation-swatches' ), '<code>.summary > .woocommerce-product-details__short-description</code>' ); ?></label>
+														<?php $single_desc = apply_filters( 'wpcvs_single_desc_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[single_desc]" value="<?php echo esc_attr( ! empty( $single_desc ) ? $single_desc : self::get_setting( 'single_desc' ) ); ?>"
+															<?php echo( ! empty( $single_desc ) ? 'readonly' : 'placeholder=".summary > .woocommerce-product-details__short-description"' ); ?>/>
+													</li>
+												</ul>
+											</td>
+										</tr>
+										<tr class="heading">
+											<th colspan="2">
+												<?php esc_html_e( 'Product Archive', 'wpc-variation-swatches' ); ?>
 											</th>
 										</tr>
 										<tr>
@@ -412,9 +511,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 												<select name="wpcvs_settings[archive_enable]">
 													<option value="yes" <?php selected( $archive_enable, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
 													<option value="no" <?php selected( $archive_enable, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
-												</select> <span class="description">
-                                                    <?php esc_html_e( 'Enable swatches for shop/ archive page.', 'wpc-variation-swatches' ); ?>
-                                                </span>
+												</select>
+												<span class="description"><?php esc_html_e( 'Enable swatches for product archive page.', 'wpc-variation-swatches' ); ?></span>
 											</td>
 										</tr>
 										<tr>
@@ -425,7 +523,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 													<option value="after" <?php selected( $archive_position, 'after' ); ?>><?php esc_html_e( 'After add to cart button', 'wpc-variation-swatches' ); ?></option>
 													<option value="none" <?php selected( $archive_position, 'none' ); ?>><?php esc_html_e( 'None', 'wpc-variation-swatches' ); ?></option>
 												</select> <span class="description">
-                                                    <?php printf( esc_html__( 'Swatches position on archive page. You also can use the shortcode: %s', 'wpc-variation-swatches' ), '<code>[wpcvs_archive]</code>' ); ?>
+                                                    <?php printf( esc_html__( 'Swatches position on product archive page. You also can use the shortcode: %s', 'wpc-variation-swatches' ), '<code>[wpcvs_archive]</code>' ); ?>
                                                 </span>
 											</td>
 										</tr>
@@ -434,52 +532,51 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											<td>
 												<input type="number" min="0" max="500" name="wpcvs_settings[archive_limit]" value="<?php echo esc_attr( $archive_limit ); ?>"/>
 												<span class="description">
-													<?php esc_html_e( 'Maximum terms of each attribute will be shown on archive page.', 'wpc-variation-swatches' ); ?>
+													<?php esc_html_e( 'Maximum terms of each attribute will be shown on product archive page.', 'wpc-variation-swatches' ); ?>
                                                 </span>
 											</td>
 										</tr>
 										<tr>
-											<th><?php esc_html_e( 'Product wrapper selector', 'wpc-variation-swatches' ); ?></th>
+											<th><?php esc_html_e( 'Selector', 'wpc-variation-swatches' ); ?></th>
 											<td>
-												<?php $archive_product = apply_filters( 'wpcvs_archive_product_selector', '' ); ?>
-												<input type="text" name="wpcvs_settings[archive_product]" value="<?php echo esc_attr( ! empty( $archive_product ) ? $archive_product : self::get_setting( 'archive_product' ) ); ?>"
-													<?php echo( ! empty( $archive_product ) ? 'readonly' : 'placeholder=".product"' ); ?>/>
-												<span class="description">
-													<?php printf( esc_html__( 'Archive product wrapper selector. Default: %s', 'wpc-variation-swatches' ), '<code>.product</code>' ); ?>
-                                                </span>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Image selector', 'wpc-variation-swatches' ); ?></th>
-											<td>
-												<?php $archive_image = apply_filters( 'wpcvs_archive_image_selector', '' ); ?>
-												<input type="text" name="wpcvs_settings[archive_image]" value="<?php echo esc_attr( ! empty( $archive_image ) ? $archive_image : self::get_setting( 'archive_image' ) ); ?>"
-													<?php echo( ! empty( $archive_image ) ? 'readonly' : 'placeholder=".attachment-woocommerce_thumbnail"' ); ?>/>
-												<span class="description">
-													<?php printf( esc_html__( 'Archive product image selector to show variation image. Default: %s', 'wpc-variation-swatches' ), '<code>.attachment-woocommerce_thumbnail</code>' ); ?>
-                                                </span>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Add to cart button selector', 'wpc-variation-swatches' ); ?></th>
-											<td>
-												<?php $archive_atc = apply_filters( 'wpcvs_archive_atc_selector', '' ); ?>
-												<input type="text" name="wpcvs_settings[archive_atc]" value="<?php echo esc_attr( ! empty( $archive_atc ) ? $archive_atc : self::get_setting( 'archive_atc' ) ); ?>"
-													<?php echo( ! empty( $archive_atc ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
-												<span class="description">
-													<?php printf( esc_html__( 'Archive add to cart button selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?>
-                                                </span>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Add to cart text selector', 'wpc-variation-swatches' ); ?></th>
-											<td>
-												<?php $archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' ); ?>
-												<input type="text" name="wpcvs_settings[archive_atc_text]" value="<?php echo esc_attr( ! empty( $archive_atc_text ) ? $archive_atc_text : self::get_setting( 'archive_atc_text' ) ); ?>"
-													<?php echo( ! empty( $archive_atc_text ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
-												<span class="description">
-													<?php printf( esc_html__( 'Archive add to cart button text selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?>
-                                                </span>
+												<ul class="wpcvs-selectors">
+													<li>
+														<label><?php printf( esc_html__( 'Product wrapper selector. Default: %s', 'wpc-variation-swatches' ), '<code>.product</code>' ); ?></label>
+														<?php $archive_product = apply_filters( 'wpcvs_archive_product_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[archive_product]" value="<?php echo esc_attr( ! empty( $archive_product ) ? $archive_product : self::get_setting( 'archive_product' ) ); ?>"
+															<?php echo( ! empty( $archive_product ) ? 'readonly' : 'placeholder=".product"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Product image selector. Default: %s', 'wpc-variation-swatches' ), '<code>.attachment-woocommerce_thumbnail</code>' ); ?></label>
+														<?php $archive_image = apply_filters( 'wpcvs_archive_image_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[archive_image]" value="<?php echo esc_attr( ! empty( $archive_image ) ? $archive_image : self::get_setting( 'archive_image' ) ); ?>"
+															<?php echo( ! empty( $archive_image ) ? 'readonly' : 'placeholder=".attachment-woocommerce_thumbnail"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Product name selector. Default: %s', 'wpc-variation-swatches' ), '<code>.woocommerce-loop-product__title</code>' ); ?></label>
+														<?php $archive_name = apply_filters( 'wpcvs_archive_name_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[archive_name]" value="<?php echo esc_attr( ! empty( $archive_name ) ? $archive_name : self::get_setting( 'archive_name' ) ); ?>"
+															<?php echo( ! empty( $archive_name ) ? 'readonly' : 'placeholder=".woocommerce-loop-product__title"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Product price selector. Default: %s', 'wpc-variation-swatches' ), '<code>.price</code>' ); ?></label>
+														<?php $archive_price = apply_filters( 'wpcvs_archive_price_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[archive_price]" value="<?php echo esc_attr( ! empty( $archive_price ) ? $archive_price : self::get_setting( 'archive_price' ) ); ?>"
+															<?php echo( ! empty( $archive_price ) ? 'readonly' : 'placeholder=".price"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Add to cart button selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?></label>
+														<?php $archive_atc = apply_filters( 'wpcvs_archive_atc_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[archive_atc]" value="<?php echo esc_attr( ! empty( $archive_atc ) ? $archive_atc : self::get_setting( 'archive_atc' ) ); ?>"
+															<?php echo( ! empty( $archive_atc ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
+													</li>
+													<li>
+														<label><?php printf( esc_html__( 'Add to cart button text selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?></label>
+														<?php $archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' ); ?>
+														<input type="text" class="text large-text" name="wpcvs_settings[archive_atc_text]" value="<?php echo esc_attr( ! empty( $archive_atc_text ) ? $archive_atc_text : self::get_setting( 'archive_atc_text' ) ); ?>"
+															<?php echo( ! empty( $archive_atc_text ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
+													</li>
+												</ul>
 											</td>
 										</tr>
 										<tr class="heading">
@@ -489,6 +586,13 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											<td colspan="2">
 												To display custom engaging real-time messages on any wished positions, please install
 												<a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free!
+											</td>
+										</tr>
+										<tr>
+											<td colspan="2">
+												Wanna save your precious time working on variations? Try our brand-new free plugin
+												<a href="https://wordpress.org/plugins/wpc-variation-bulk-editor/" target="_blank">WPC Variation Bulk Editor</a> and
+												<a href="https://wordpress.org/plugins/wpc-variation-duplicator/" target="_blank">WPC Variation Duplicator</a>.
 											</td>
 										</tr>
 										<tr class="submit">
@@ -683,6 +787,13 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					if ( isset( $_POST['wpcvs_tooltip'] ) ) {
 						update_term_meta( $term_id, 'wpcvs_tooltip', sanitize_text_field( $_POST['wpcvs_tooltip'] ) );
 					}
+				}
+
+				function post_class( $classes ) {
+					$classes[] = 'wpcvs-active';
+					$classes[] = 'wpcvs-single-replacement-' . self::get_setting( 'single_replacement', 'enable' );
+
+					return $classes;
 				}
 
 				function variation_attribute_options_html( $options_html, $args ) {

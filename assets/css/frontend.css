@@ -120,6 +120,12 @@
     border-radius: 2px;
 }
 
+/* Enable Single Replacement */
+
+.wpcvs-single-replacement-enable:not(.woovr-active) .single_variation_wrap .woocommerce-variation-description, .wpcvs-single-replacement-enable:not(.woovr-active) .single_variation_wrap .woocommerce-variation-price {
+    display: none !important;
+}
+
 /* Styles */
 
 .wpcvs-terms.wpcvs-style-rounded .wpcvs-term {

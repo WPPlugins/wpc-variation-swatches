@@ -138,13 +138,17 @@ window.wpcvs = {};
       });
 
   $(document).on('found_variation', function(e, t) {
-    if ($(e['target']).closest('.wpcvs_archive').length &&
-        $(e['target']).closest(wpcvs_vars.archive_product).length) {
-      var $product = $(e['target']).closest(wpcvs_vars.archive_product);
+    var $target = $(e['target']);
+
+    if ($target.closest('.wpcvs_archive').length &&
+        $target.closest(wpcvs_vars.archive_product).length) {
+      // archive
+      var $product = $target.closest(wpcvs_vars.archive_product);
+      var $image = $product.find(wpcvs_vars.archive_image);
+      var $name = $product.find(wpcvs_vars.archive_name);
+      var $price = $product.find(wpcvs_vars.archive_price);
       var $atc = $product.find(wpcvs_vars.archive_atc);
       var $atc_text = $product.find(wpcvs_vars.archive_atc_text);
-      var $image = $product.find(wpcvs_vars.archive_image);
-      var $price = $product.find('.price');
 
       if ($atc.length) {
         $atc.addClass('wpcvs_add_to_cart').
@@ -169,62 +173,127 @@ window.wpcvs = {};
 
       if ($image.length) {
         // product image
-        if ($image.attr('data-src') == undefined) {
-          $image.attr('data-src', $image.attr('src'));
+        if ($image.data('o_src') == undefined) {
+          $image.data('o_src', $image.attr('src'));
         }
 
-        if ($image.attr('data-srcset') == undefined) {
-          $image.attr('data-srcset', $image.attr('srcset'));
+        if ($image.data('o_srcset') == undefined) {
+          $image.data('o_srcset', $image.attr('srcset'));
         }
 
-        if ($image.attr('data-sizes') == undefined) {
-          $image.attr('data-sizes', $image.attr('sizes'));
+        if ($image.data('o_sizes') == undefined) {
+          $image.data('o_sizes', $image.attr('sizes'));
         }
 
         if (t['image']['wpcvs_src'] != undefined &&
             t['image']['wpcvs_src'] != '') {
           $image.attr('src', t['image']['wpcvs_src']);
+        } else {
+          $image.attr('src', $image.data('o_src'));
         }
 
         if (t['image']['wpcvs_srcset'] != undefined &&
             t['image']['wpcvs_srcset'] != '') {
           $image.attr('srcset', t['image']['wpcvs_srcset']);
         } else {
-          $image.attr('srcset', '');
+          $image.attr('srcset', $image.data('o_srcset'));
         }
 
         if (t['image']['wpcvs_sizes'] != undefined &&
             t['image']['wpcvs_sizes'] != '') {
           $image.attr('sizes', t['image']['wpcvs_sizes']);
         } else {
-          $image.attr('sizes', '');
+          $image.attr('sizes', $image.data('o_sizes'));
         }
       }
 
       if ($price.length) {
         // product price
-        if ($price.attr('data-price') == undefined) {
-          $price.attr('data-price', $price.html());
+        if ($price.data('o_price') == undefined) {
+          $price.data('o_price', $price.html());
         }
 
-        if (t['price_html']) {
+        if ((t['price_html'] != undefined) && (t['price_html'] != '')) {
           $price.html(t['price_html']);
+        } else {
+          $price.html($price.data('o_price'));
         }
       }
 
-      $(document).trigger('wpcvs_archive_found_variation', [t]);
+      if ($name.length) {
+        // product name
+        if ($name.data('o_name') == undefined) {
+          $name.data('o_name', $name.html());
+        }
+
+        if ((t['wpcvs_name'] != undefined) && (t['wpcvs_name'] != '')) {
+          $name.html(t['wpcvs_name']);
+        } else {
+          $name.html($name.data('o_name'));
+        }
+      }
+
+      $(document).trigger('wpcvs_archive_found_variation', [e, t]);
+    } else {
+      // single
+      if (wpcvs_vars.single_replacement === 'enable') {
+        var $product = $target.closest(wpcvs_vars.single_product);
+        var $name = $product.find(wpcvs_vars.single_name);
+        var $price = $product.find(wpcvs_vars.single_price);
+        var $desc = $product.find(wpcvs_vars.single_desc);
+
+        if ($name.length) {
+          if ($name.data('o_name') == undefined) {
+            $name.data('o_name', $name.html());
+          }
+
+          if ((t['wpcvs_name'] != undefined) && (t['wpcvs_name'] != '')) {
+            $name.html(t['wpcvs_name']);
+          } else {
+            $name.html($name.data('o_name'));
+          }
+        }
+
+        if ($price.length) {
+          if ($price.data('o_price') == undefined) {
+            $price.data('o_price', $price.html());
+          }
+
+          if ((t['price_html'] != undefined) && (t['price_html'] != '')) {
+            $price.html(t['price_html']);
+          } else {
+            $price.html($price.data('o_price'));
+          }
+        }
+
+        if ($desc.length) {
+          if ($desc.data('o_desc') == undefined) {
+            $desc.data('o_desc', $desc.text());
+          }
+
+          if ((t.wpcvs_desc != undefined) && (t.wpcvs_desc != '')) {
+            $desc.find('p').text(t.wpcvs_desc);
+          } else {
+            $desc.find('p').text($desc.data('o_desc'));
+          }
+        }
+
+        $(document).trigger('wpcvs_single_found_variation', [e, t]);
+      }
     }
+
+    $(document).trigger('wpcvs_found_variation', [e, t]);
   });
 
   $(document).on('reset_data', function(e) {
-    var $this = $(e['target']);
+    var $target = $(e['target']);
 
-    $this.find('.wpcvs-selected').
+    $target.find('.wpcvs-selected').
         removeClass('wpcvs-selected').
         find('input[type="radio"]').
         prop('checked', false);
 
-    $this.find('select').each(function() {
+    $target.find('select').each(function() {
       var attr = $(this).attr('id');
       var title = $(this).find('option:selected').text();
       var term = $(this).val();
@@ -239,16 +308,15 @@ window.wpcvs = {};
       }
     });
 
-    $(document).trigger('wpcvs_reset_data', [$this]);
-
-    // archive
-    if ($this.closest('.wpcvs_archive').length &&
-        $this.closest(wpcvs_vars.archive_product).length) {
-      var $product = $this.closest(wpcvs_vars.archive_product);
+    if ($target.closest('.wpcvs_archive').length &&
+        $target.closest(wpcvs_vars.archive_product).length) {
+      // archive
+      var $product = $target.closest(wpcvs_vars.archive_product);
+      var $image = $product.find(wpcvs_vars.archive_image);
+      var $name = $product.find(wpcvs_vars.archive_name);
+      var $price = $product.find(wpcvs_vars.archive_price);
       var $atc = $product.find(wpcvs_vars.archive_atc);
       var $atc_text = $product.find(wpcvs_vars.archive_atc_text);
-      var $image = $product.find(wpcvs_vars.archive_image);
-      var $price = $product.find('.price');
 
       if ($atc.length) {
         $atc.removeClass(
@@ -268,18 +336,47 @@ window.wpcvs = {};
 
       if ($image.length) {
         // product image
-        $image.attr('src', $image.attr('data-src'));
-        $image.attr('srcset', $image.attr('data-srcset'));
-        $image.attr('sizes', $image.attr('data-sizes'));
+        $image.attr('src', $image.data('o_src'));
+        $image.attr('srcset', $image.data('o_srcset'));
+        $image.attr('sizes', $image.data('o_sizes'));
+      }
+
+      if ($name.length) {
+        // product name
+        $name.html($name.data('o_name'));
       }
 
       if ($price.length) {
         // product price
-        $price.html($price.attr('data-price'));
+        $price.html($price.data('o_price'));
       }
 
-      $(document).trigger('wpcvs_archive_reset_data');
+      $(document).trigger('wpcvs_archive_reset_data', [e]);
+    } else {
+      // single
+      if (wpcvs_vars.single_replacement === 'enable') {
+        var $product = $target.closest(wpcvs_vars.single_product);
+        var $name = $product.find(wpcvs_vars.single_name);
+        var $price = $product.find(wpcvs_vars.single_price);
+        var $desc = $product.find(wpcvs_vars.single_desc);
+
+        if ($name.length) {
+          $name.html($name.data('o_name'));
+        }
+
+        if ($price.length) {
+          $price.html($price.data('o_price'));
+        }
+
+        if ($desc.length) {
+          $desc.find('p').text($desc.data('o_desc'));
+        }
+
+        $(document).trigger('wpcvs_single_reset_data', [e]);
+      }
     }
+
+    $(document).trigger('wpcvs_reset_data', [e]);
   });
 
   $(document).on('click touch', '.wpcvs_add_to_cart', function(e) {
