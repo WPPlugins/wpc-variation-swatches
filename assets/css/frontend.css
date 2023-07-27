@@ -174,9 +174,14 @@ body.rtl .wpcvs-term {
     width: 100%;
     min-width: 150px;
     min-height: 150px;
+    max-width: 600px;
     font-size: 0;
 }
 
 .wpcvs-tippy-swatches--color, .wpcvs-tippy-swatches--image img {
+    width: 100%;
+    height: auto;
     border-radius: 3px;
+    margin: 0 !important;
+    padding: 0 !important;
 }

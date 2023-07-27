@@ -76,7 +76,8 @@ window.wpcvs = {};
                 find('input[type="radio"]').
                 prop('checked', true);
 
-            $(document).trigger('wpcvs_selected', [attr, term, title]);
+            $(document).trigger('wpcvs_select', [attr, term, title]);
+            $(document).trigger('wpcvs_selected', [attr, term, title]); // deprecated
           } else {
             if (wpcvs_vars.second_click === 'yes') {
               // second click
@@ -88,7 +89,8 @@ window.wpcvs = {};
                   find('input[type="radio"]').
                   prop('checked', false);
 
-              $(document).trigger('wpcvs_reset', [attr, term, title]);
+              $(document).trigger('wpcvs_deselect', [attr, term, title]);
+              $(document).trigger('wpcvs_reset', [attr, term, title]); // deprecated
             }
           }
 
@@ -96,8 +98,8 @@ window.wpcvs = {};
         });
 
         // tooltip
-        if (wpcvs_vars.tooltip_lib === 'tippy') {
-          tippy('.tippy-tooltip', {
+        if (wpcvs_vars.tooltip_library === 'tippy') {
+          tippy('.wpcvs-tippy-tooltip', {
             allowHTML: true,
             interactive: true,
           });
@@ -116,26 +118,25 @@ window.wpcvs = {};
     }
   });
 
-  $(document).on('woocommerce_update_variation_values',
-      function(e) {
-        $(e['target']).find('select').each(function() {
-          var $this = $(this);
-          var $terms = $this.parent().parent().find('.wpcvs-terms');
+  $(document).on('woocommerce_update_variation_values', function(e) {
+    $(e['target']).find('select').each(function() {
+      var $this = $(this);
+      var $terms = $this.parent().parent().find('.wpcvs-terms');
 
-          $terms.find('.wpcvs-term').
-              removeClass('wpcvs-enabled').
-              addClass('wpcvs-disabled');
+      $terms.find('.wpcvs-term').
+          removeClass('wpcvs-enabled').
+          addClass('wpcvs-disabled');
 
-          $this.find('option.enabled').each(function() {
-            var val = $(this).val();
+      $this.find('option.enabled').each(function() {
+        var val = $(this).val();
 
-            $terms.find(
-                '.wpcvs-term[data-term="' + val + '"]').
-                removeClass('wpcvs-disabled').
-                addClass('wpcvs-enabled');
-          });
-        });
+        $terms.find(
+            '.wpcvs-term[data-term="' + val + '"]').
+            removeClass('wpcvs-disabled').
+            addClass('wpcvs-enabled');
       });
+    });
+  });
 
   $(document).on('found_variation', function(e, t) {
     var $target = $(e['target']);
@@ -304,7 +305,8 @@ window.wpcvs = {};
             addClass('wpcvs-selected').find('input[type="radio"]').
             prop('checked', true);
 
-        $(document).trigger('wpcvs_reset', [attr, term, title]);
+        $(document).trigger('wpcvs_select', [attr, term, title]);
+        $(document).trigger('wpcvs_selected', [attr, term, title]); // deprecated
       }
     });
 
@@ -431,4 +433,44 @@ window.wpcvs = {};
       $(document).trigger('wpcvs_add_to_cart', [$btn, $product, attributes]);
     }
   });
+
+  if ((wpcvs_vars.single_change_url === 'yes') &&
+      (wpcvs_vars.is_product === 'yes')) {
+    var wpcvs_url = window.location.origin + window.location.pathname;
+    var wpcvs_search = new URLSearchParams(window.location.search);
+
+    $(document).on('wpcvs_select', function(e, attr, term, title) {
+      wpcvs_search.set('attribute_' + attr, term);
+
+      window.history.replaceState(null, null,
+          wpcvs_url + '?' + wpcvs_search.toString());
+    });
+
+    $(document).on('wpcvs_deselect', function(e, attr, term, title) {
+      wpcvs_search.delete('attribute_' + attr);
+
+      if (wpcvs_search.toString() !== '') {
+        window.history.replaceState(null, null,
+            wpcvs_url + '?' + wpcvs_search.toString());
+      } else {
+        window.history.replaceState(null, null, wpcvs_url);
+      }
+    });
+
+    $(document).on('click touch', '.reset_variations', function(e) {
+      /*
+      // do not work
+      wpcvs_search.forEach((value, key) => {
+        if (key.substring(0, 10) == 'attribute_') {
+          wpcvs_search.delete(key);
+        }
+      });
+
+      window.history.replaceState(null, null,
+          wpcvs_url + '?' + wpcvs_search.toString());
+       */
+
+      window.history.replaceState(null, null, wpcvs_url);
+    });
+  }
 }).apply(this, [window.wpcvs, jQuery]);

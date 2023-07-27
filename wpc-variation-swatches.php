@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 3.1.0
+Version: 3.1.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,14 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.2
 WC requires at least: 3.0
-WC tested up to: 7.8
+WC tested up to: 7.9
 */
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.1.0' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.1.1' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -303,9 +303,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', [
 							'ajax_url'           => admin_url( 'admin-ajax.php' ),
 							'nonce'              => wp_create_nonce( 'wpcvs_nonce' ),
-							'tooltip_lib'        => self::get_setting( 'tooltip_library', 'tippy' ),
-							'tooltip_pos'        => self::get_setting( 'tooltip_position', 'top' ),
+							'tooltip_library'    => self::get_setting( 'tooltip_library', 'tippy' ),
 							'second_click'       => self::get_setting( 'second_click', 'no' ),
+							'is_product'         => apply_filters( 'wpcvs_is_product', is_product() ? 'yes' : 'no' ),
+							'single_change_url'  => self::get_setting( 'single_change_url', 'no' ),
 							'single_replacement' => self::get_setting( 'single_replacement', 'enable' ),
 							'single_product'     => ! empty( $single_product ) ? esc_attr( $single_product ) : '.product.product-type-variable',
 							'single_name'        => ! empty( $single_name ) ? esc_attr( $single_name ) : '.summary > .product_title',
@@ -392,6 +393,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								$archive_enable     = self::get_setting( 'archive_enable', 'no' );
 								$archive_position   = self::get_setting( 'archive_position', 'before' );
 								$archive_limit      = self::get_setting( 'archive_limit', '10' );
+								$single_change_url  = self::get_setting( 'single_change_url', 'no' );
 								$single_replacement = self::get_setting( 'single_replacement', 'enable' );
 								?>
 								<form method="post" action="options.php">
@@ -458,6 +460,16 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											<th colspan="2">
 												<?php esc_html_e( 'Single Product', 'wpc-variation-swatches' ); ?>
 											</th>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Change URL', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[single_change_url]">
+													<option value="yes" <?php selected( $single_change_url, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
+													<option value="no" <?php selected( $single_change_url, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+												</select>
+												<span class="description"><?php esc_html_e( 'Change the URL on address bar when choosing attribute term.', 'wpc-variation-swatches' ); ?></span>
+											</td>
 										</tr>
 										<tr>
 											<th><?php esc_html_e( 'Replacement', 'wpc-variation-swatches' ); ?></th>
@@ -797,24 +809,24 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				}
 
 				function variation_attribute_options_html( $options_html, $args ) {
-					$options       = $args['options'];
-					$product       = $args['product'];
-					$attribute     = $args['attribute'];
-					$count         = 0;
-					$limit         = absint( isset( $args['limit'] ) ? $args['limit'] : 0 );
-					$tooltip_pos   = self::get_setting( 'tooltip_position', 'top' );
-					$tooltip_lib   = self::get_setting( 'tooltip_library', 'tippy' );
-					$style         = self::get_setting( 'style', 'square' );
-					$attr_id       = wc_attribute_taxonomy_id_by_name( $attribute );
-					$tooltip_class = '';
+					$options          = $args['options'];
+					$product          = $args['product'];
+					$attribute        = $args['attribute'];
+					$count            = 0;
+					$limit            = absint( isset( $args['limit'] ) ? $args['limit'] : 0 );
+					$tooltip_position = self::get_setting( 'tooltip_position', 'top' );
+					$tooltip_library  = self::get_setting( 'tooltip_library', 'tippy' );
+					$style            = self::get_setting( 'style', 'square' );
+					$attr_id          = wc_attribute_taxonomy_id_by_name( $attribute );
+					$tooltip_class    = '';
 
-					if ( $tooltip_pos !== 'no' ) {
-						if ( $tooltip_lib === 'hint' ) {
-							$tooltip_class = 'hint-tooltip hint--' . $tooltip_pos;
+					if ( $tooltip_position !== 'no' ) {
+						if ( $tooltip_library === 'hint' ) {
+							$tooltip_class = 'hint-tooltip hint--' . $tooltip_position;
 						}
 
-						if ( $tooltip_lib === 'tippy' ) {
-							$tooltip_class = 'tippy-tooltip tippy--' . $tooltip_pos;
+						if ( $tooltip_library === 'tippy' ) {
+							$tooltip_class = 'wpcvs-tippy-tooltip tippy--' . $tooltip_position;
 						}
 					}
 
@@ -856,9 +868,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $val;
 											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
 
-											if ( $tooltip_lib === 'tippy' ) {
+											if ( $tooltip_library === 'tippy' ) {
 												$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
-											} elseif ( $tooltip_lib === 'hint' ) {
+											} elseif ( $tooltip_library === 'hint' ) {
 												$tooltip_content = 'aria-label="' . esc_attr( $tooltip ) . '"';
 											} else {
 												$tooltip_content = '';
@@ -880,9 +892,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
 											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
 
-											if ( $tooltip_lib === 'tippy' ) {
+											if ( $tooltip_library === 'tippy' ) {
 												$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span><span class="wpcvs-tippy-swatches"><span class="wpcvs-tippy-swatches--color" ' . ( ! empty( $val ) ? 'style="background-color: ' . esc_attr( $val ) . '"' : '' ) . '>' . esc_html( $val ) . '</span></span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
-											} elseif ( $tooltip_lib === 'hint' ) {
+											} elseif ( $tooltip_library === 'hint' ) {
 												$tooltip_content = 'aria-label="' . esc_attr( $tooltip ) . '"';
 											} else {
 												$tooltip_content = '';
@@ -904,10 +916,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
 											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
 
-											if ( $tooltip_lib === 'tippy' ) {
+											if ( $tooltip_library === 'tippy' ) {
 												$val_full        = get_term_meta( $term->term_id, 'wpcvs_image', true ) ? wp_get_attachment_image_url( get_term_meta( $term->term_id, 'wpcvs_image', true ), 'full' ) : wc_placeholder_img_src();
 												$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span><span class="wpcvs-tippy-swatches"><span class="wpcvs-tippy-swatches--image"><img src="' . esc_url( $val_full ) . '" alt="' . esc_attr( $term->name ) . '"/></span></span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
-											} elseif ( $tooltip_lib === 'hint' ) {
+											} elseif ( $tooltip_library === 'hint' ) {
 												$tooltip_content = 'aria-label="' . esc_attr( $tooltip ) . '"';
 											} else {
 												$tooltip_content = '';
@@ -931,9 +943,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
 											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
 
-											if ( $tooltip_lib === 'tippy' ) {
+											if ( $tooltip_library === 'tippy' ) {
 												$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
-											} elseif ( $tooltip_lib === 'hint' ) {
+											} elseif ( $tooltip_library === 'hint' ) {
 												$tooltip_content = 'aria-label="' . esc_attr( $tooltip ) . '"';
 											} else {
 												$tooltip_content = '';
@@ -973,9 +985,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								if ( ! $limit || ( $count < $limit ) ) {
 									$class = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $option, $args );
 
-									if ( $tooltip_lib === 'tippy' ) {
+									if ( $tooltip_library === 'tippy' ) {
 										$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $option ) . '</span></span></span>' ) ) . '"';
-									} elseif ( $tooltip_lib === 'hint' ) {
+									} elseif ( $tooltip_library === 'hint' ) {
 										$tooltip_content = 'aria-label="' . esc_attr( $option ) . '"';
 									} else {
 										$tooltip_content = '';
