@@ -43,11 +43,20 @@ window.wpcvs = {};
           }
 
           var $this = $(this),
-              term = $this.attr('data-term'),
               title = $this.attr('title'),
+              term = $this.attr('data-term'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
-              $select = $this.closest('.wpcvs-terms').parent().
-                  find('select#' + attr);
+              $select = $this.closest('.wpcvs-terms').
+                  parent().find('select#' + attr);
+
+          if ($this.closest('.wpcvs_link').length) {
+            var link = new URL($this.closest('.wpcvs_link').data('link'));
+            var search = new URLSearchParams(link);
+
+            search.set('attribute_' + attr, term);
+            window.location = link + '?' + search.toString();
+            return false;
+          }
 
           if (!$select.length) {
             $select = $this.closest('.wpcvs-terms').parent().
@@ -436,41 +445,29 @@ window.wpcvs = {};
 
   if ((wpcvs_vars.single_change_url === 'yes') &&
       (wpcvs_vars.is_product === 'yes')) {
-    var wpcvs_url = window.location.origin + window.location.pathname;
-    var wpcvs_search = new URLSearchParams(window.location.search);
+    var link = window.location.origin + window.location.pathname;
+    var search = new URLSearchParams(window.location.search);
 
     $(document).on('wpcvs_select', function(e, attr, term, title) {
-      wpcvs_search.set('attribute_' + attr, term);
+      search.set('attribute_' + attr, term);
 
       window.history.replaceState(null, null,
-          wpcvs_url + '?' + wpcvs_search.toString());
+          link + '?' + search.toString());
     });
 
     $(document).on('wpcvs_deselect', function(e, attr, term, title) {
-      wpcvs_search.delete('attribute_' + attr);
+      search.delete('attribute_' + attr);
 
-      if (wpcvs_search.toString() !== '') {
+      if (search.toString() !== '') {
         window.history.replaceState(null, null,
-            wpcvs_url + '?' + wpcvs_search.toString());
+            link + '?' + search.toString());
       } else {
-        window.history.replaceState(null, null, wpcvs_url);
+        window.history.replaceState(null, null, link);
       }
     });
 
     $(document).on('click touch', '.reset_variations', function(e) {
-      /*
-      // do not work
-      wpcvs_search.forEach((value, key) => {
-        if (key.substring(0, 10) == 'attribute_') {
-          wpcvs_search.delete(key);
-        }
-      });
-
-      window.history.replaceState(null, null,
-          wpcvs_url + '?' + wpcvs_search.toString());
-       */
-
-      window.history.replaceState(null, null, wpcvs_url);
+      window.history.replaceState(null, null, link);
     });
   }
 }).apply(this, [window.wpcvs, jQuery]);

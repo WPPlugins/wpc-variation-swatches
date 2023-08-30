@@ -3,13 +3,13 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 3.1.1
+Version: 3.1.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 6.2
+Tested up to: 6.3
 WC requires at least: 3.0
 WC tested up to: 7.9
 */
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.1.1' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.1.2' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -166,11 +166,13 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 				function shortcode_archive( $attrs ) {
 					$attrs = shortcode_atts( [
-						'id' => null,
+						'id'   => null,
+						'hide' => '',
+						'link' => 'false'
 					], $attrs, 'wpcvs_archive' );
 
 					ob_start();
-					$this->archive( $attrs['id'] );
+					$this->archive( $attrs['id'], $attrs['hide'], wc_string_to_bool( $attrs['link'] ) );
 
 					return ob_get_clean();
 				}
@@ -1047,7 +1049,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 				}
 
-				function archive( $product_id = null ) {
+				function archive( $product_id = null, $hide = '', $link = true ) {
 					global $product;
 					$global_product = $product;
 
@@ -1063,15 +1065,21 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$available_variations = $product->get_available_variations();
 					$variations_json      = wp_json_encode( $available_variations );
 					$variations_attr      = function_exists( 'wc_esc_json' ) ? wc_esc_json( $variations_json ) : _wp_specialchars( $variations_json, ENT_QUOTES, 'UTF-8', true );
+					$hide_attrs           = ! empty( $hide ) ? explode( ',', $hide ) : [];
+					$form_class           = $link ? 'variations_form wpcvs_archive wpcvs_link' : 'variations_form wpcvs_archive';
 
 					if ( is_array( $attributes ) && ( count( $attributes ) > 0 ) ) {
 						do_action( 'wpcvs_archive_variations_form_above', $product );
-						echo '<div class="variations_form wpcvs_archive" data-product_id="' . absint( $product->get_id() ) . '" data-product_variations="' . $variations_attr . '">';
+						echo '<div class="' . esc_attr( $form_class ) . '" data-product_id="' . absint( $product->get_id() ) . '" data-product_variations="' . $variations_attr . '" data-link="' . esc_url( $product->get_permalink() ) . '">';
 						do_action( 'wpcvs_archive_variations_form_before', $product );
 						echo '<div class="variations">';
 						do_action( 'wpcvs_archive_variations_before', $product );
 
-						foreach ( $attributes as $attribute_name => $options ) { ?>
+						foreach ( $attributes as $attribute_name => $options ) {
+							if ( in_array( $attribute_name, $hide_attrs ) ) {
+								continue;
+							}
+							?>
 							<div class="variation">
 								<div class="label">
 									<?php echo wc_attribute_label( $attribute_name ); ?>
