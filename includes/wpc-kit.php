@@ -93,7 +93,47 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 				'name' => 'WPC Name Your Price for WooCommerce',
 				'slug' => 'wpc-name-your-price',
 				'file' => 'wpc-name-your-price.php'
-			)
+			),
+			'wpc-badge-management'           => array(
+				'name' => 'WPC Badge Management for WooCommerce',
+				'slug' => 'wpc-badge-management',
+				'file' => 'wpc-badge-management.php'
+			),
+			'wpc-linked-variation'           => array(
+				'name' => 'WPC Linked Variation for WooCommerce',
+				'slug' => 'wpc-linked-variation',
+				'file' => 'wpc-linked-variation.php'
+			),
+			'wpc-variations-table'           => array(
+				'name' => 'WPC Variations Table for WooCommerce',
+				'slug' => 'wpc-variations-table',
+				'file' => 'wpc-variations-table.php'
+			),
+			'wpc-price-by-quantity'          => array(
+				'name' => 'WPC Price by Quantity for WooCommerce',
+				'slug' => 'wpc-price-by-quantity',
+				'file' => 'wpc-price-by-quantity.php'
+			),
+			'wpc-price-by-user-role'         => array(
+				'name' => 'WPC Price by User Role for WooCommerce',
+				'slug' => 'wpc-price-by-user-role',
+				'file' => 'wpc-price-by-user-role.php'
+			),
+			'wpc-smart-notification'         => array(
+				'name' => 'WPC Smart Notifications for WooCommerce',
+				'slug' => 'wpc-smart-notification',
+				'file' => 'wpc-smart-notification.php'
+			),
+			'wpc-order-tip'                  => array(
+				'name' => 'WPC Order Tip for WooCommerce',
+				'slug' => 'wpc-order-tip',
+				'file' => 'wpc-order-tip.php'
+			),
+			'wpc-product-options'            => array(
+				'name' => 'WPC Product Options for WooCommerce',
+				'slug' => 'wpc-product-options',
+				'file' => 'wpc-product-options.php'
+			),
 		);
 
 		function __construct() {
@@ -106,9 +146,7 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 
 		function admin_scripts() {
 			wp_enqueue_style( 'wpc-kit', WPC_URI . 'assets/kit/css/backend.css' );
-			wp_enqueue_script( 'wpc-kit', WPC_URI . 'assets/kit/js/backend.js', array(
-				'jquery'
-			) );
+			wp_enqueue_script( 'wpc-kit', WPC_URI . 'assets/kit/js/backend.js', array( 'jquery' ) );
 		}
 
 		function admin_menu() {
@@ -228,7 +266,7 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
                                             <a href="<?php echo esc_url( $details_link ); ?>"
                                                class="thickbox open-plugin-details-modal"
                                                aria-label="<?php echo esc_attr( sprintf( esc_html__( 'More information about %s', 'wpc-kit' ), $plugin_info['name'] ) ); ?>"
-                                               data-title="<?php echo esc_attr( $plugin_info['name'] ); ?>">
+                                               title="<?php echo esc_attr( $plugin_info['name'] ); ?>">
 												<?php esc_html_e( 'More Details', 'wpc-kit' ); ?>
                                             </a>
                                         </li>
@@ -250,8 +288,7 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 								?>
                                 <div class="plugin-card-bottom premium">
                                     <div class="text">
-                                        <strong>✓ Premium version was installed.</strong><br/>
-                                        Please deactivate the free version when using the premium version.
+                                        <strong>✓ Premium version was installed.</strong>
                                     </div>
                                     <div class="btn">
 										<?php
@@ -294,7 +331,7 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 
 								if ( isset( $plugin_info['version'] ) ) { ?>
                                     <div class="column-updated">
-										<?php echo esc_html__( 'Version', 'wpc-kit' ) . ' ' . $plugin_info['version']; ?>
+										<?php echo esc_html__( 'Version', 'wpc-kit' ) . ' ' . esc_html( $plugin_info['version'] ); ?>
                                     </div>
 								<?php }
 

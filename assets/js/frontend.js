@@ -16,30 +16,55 @@ window.wpcvs = {};
           var $this = $(this),
               term = $this.attr('data-term'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
-              $select_box = $this.closest('.wpcvs-terms').parent().
-                  find('select#' + attr),
-              val = $select_box.val();
+              $select = $this.closest('.wpcvs-terms').
+                  parent().find('select#' + attr);
 
-          if (val != '' && term == val) {
-            $(this).addClass('wpcvs-selected').find('input[type="radio"]').
-                prop('checked', true);
+          if (!$select.length) {
+            $select = $this.closest('.wpcvs-terms').parent().
+                find('select[data-attribute_name="attribute_' + attr + '"]');
+          }
+
+          if (!$select.length) {
+            $select = $this.closest('.wpcvs-terms').parent().
+                find('select[name="attribute_' + attr + '"]');
+          }
+
+          if ($select.length) {
+            if ($select.val() !== '' && term === $select.val()) {
+              $(this).addClass('wpcvs-selected').find('input[type="radio"]').
+                  prop('checked', true);
+            }
           }
         });
 
         $active_term.unbind('click touch').on('click touch', function(e) {
+          if ($(this).hasClass('wpcvs-disabled')) {
+            return false;
+          }
+
           var $this = $(this),
               term = $this.attr('data-term'),
               title = $this.attr('title'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
-              $select_box = $this.closest('.wpcvs-terms').parent().
+              $select = $this.closest('.wpcvs-terms').parent().
                   find('select#' + attr);
 
-          if ($this.hasClass('wpcvs-disabled')) {
+          if (!$select.length) {
+            $select = $this.closest('.wpcvs-terms').parent().
+                find('select[data-attribute_name="attribute_' + attr + '"]');
+          }
+
+          if (!$select.length) {
+            $select = $this.closest('.wpcvs-terms').parent().
+                find('select[name="attribute_' + attr + '"]');
+          }
+
+          if (!$select.length) {
             return false;
           }
 
           if (!$this.hasClass('wpcvs-selected')) {
-            $select_box.val(term).trigger('change');
+            $select.val(term).trigger('change');
 
             $this.closest('.wpcvs-terms').
                 find('.wpcvs-selected').
@@ -55,7 +80,7 @@ window.wpcvs = {};
           } else {
             if (wpcvs_vars.second_click === 'yes') {
               // second click
-              $select_box.val('').trigger('change');
+              $select.val('').trigger('change');
 
               $this.closest('.wpcvs-terms').
                   find('.wpcvs-selected').
