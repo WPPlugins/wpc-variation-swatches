@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 5.8
-Stable tag: 2.0.6
+Stable tag: 2.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Visit our [live demo](https://demo.wpclever.net/wpcvs/ "live demo") here to see 
 - Up to 5 types for individual attributes: select, radio, button, color, image
 - Two elegant styles for bordering: square or rounded
 - Show/hide or choose a position for the tooltips
-- Blur out for out of stock variations
+- Blur out for inactive variations
 - Responsive display for both desktop and mobile devices
 - Enable/disable click again to undo the selection on current attribute
 - Enable swatches for shop/ archive page
@@ -72,6 +72,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 2.0.7 =
+* Updated: Compatible with WordPress 5.8 & WooCommerce 5.6
 
 = 2.0.6 =
 * Fixed: AJAX add to cart on archive page
