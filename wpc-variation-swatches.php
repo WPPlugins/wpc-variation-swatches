@@ -3,20 +3,20 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.8
+Version: 2.0.9
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 5.8.1
+Tested up to: 5.8
 WC requires at least: 3.0
-WC tested up to: 5.7.1
+WC tested up to: 5.8
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.8' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.9' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WPCVS_SUPPORT' ) && define( 'WPCVS_SUPPORT', 'https://wpclever.net/support?utm_source=support&utm_medium=wpcvs&utm_campaign=wporg' );
@@ -161,14 +161,14 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 				function scripts() {
 					if ( get_option( 'wpcvs_tooltip', 'top' ) !== 'no' ) {
-						wp_enqueue_style( 'hint', WPCVS_URI . 'assets/css/hint.css', WPCVS_VERSION );
+						wp_enqueue_style( 'hint', WPCVS_URI . 'assets/css/hint.css' );
 					}
 
 					if ( get_option( 'wpcvs_archive_enable', 'no' ) === 'yes' ) {
 						wp_enqueue_script( 'wc-add-to-cart-variation' );
 					}
 
-					wp_enqueue_style( 'wpcvs-frontend', WPCVS_URI . 'assets/css/frontend.css', WPCVS_VERSION );
+					wp_enqueue_style( 'wpcvs-frontend', WPCVS_URI . 'assets/css/frontend.css', array(), WPCVS_VERSION );
 					wp_enqueue_script( 'wpcvs-frontend', WPCVS_URI . 'assets/js/frontend.js', array( 'jquery' ), WPCVS_VERSION, true );
 
 					$archive_product = apply_filters( 'wpcvs_archive_product_selector', '' );
@@ -666,17 +666,17 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						switch ( $attr->type ) {
 							case 'image':
 								$val = get_term_meta( $term_id, 'wpcvs_image', true );
-								echo '<img style="display: inline-block; width: 40px; height: 40px; background-color: #eee; box-sizing: border-box; border: 1px solid #eee;" src="' . esc_url( wp_get_attachment_thumb_url( $val ) ) . '"/>';
+								echo '<img style="display: inline-block; border-radius: 3px; width: 40px; height: 40px; background-color: #eee; box-sizing: border-box; border: 1px solid #eee;" src="' . esc_url( $val ? wp_get_attachment_thumb_url( $val ) : wc_placeholder_img_src() ) . '"/>';
 
 								break;
 							case 'color':
 								$val = get_term_meta( $term_id, 'wpcvs_color', true );
-								echo '<span style="display: inline-block; width: 40px; height: 40px; background-color: ' . esc_attr( $val ) . '; box-sizing: border-box; border: 1px solid #eee;"></span>';
+								echo '<span style="display: inline-block; border-radius: 3px; width: 40px; height: 40px; background-color: ' . esc_attr( $val ) . '; box-sizing: border-box; border: 1px solid #eee;"></span>';
 
 								break;
 							case 'button':
 								$val = get_term_meta( $term_id, 'wpcvs_button', true );
-								echo '<span style="display: inline-block; height: 40px; line-height: 40px; padding: 0 15px; border: 1px solid #eee; background-color: #fff; min-width: 44px; box-sizing: border-box;">' . esc_html( $val ) . '</span>';
+								echo '<span style="display: inline-block; border-radius: 3px; height: 40px; line-height: 40px; padding: 0 15px; border: 1px solid #eee; background-color: #fff; min-width: 44px; box-sizing: border-box;">' . esc_html( $val ) . '</span>';
 
 								break;
 						}

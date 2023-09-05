@@ -3,8 +3,8 @@ Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
-Tested up to: 5.8.1
-Stable tag: 2.0.8
+Tested up to: 5.8
+Stable tag: 2.0.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 
 == Changelog ==
 
+= 2.0.9 =
+* Updated: Optimized the code
+
 = 2.0.8 =
 * Fixed: Attributes ordering
 
@@ -80,7 +83,7 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 * Updated: Compatible with WordPress 5.8 & WooCommerce 5.6
 
 = 2.0.6 =
-* Fixed: AJAX add to cart on archive page
+* Fixed: AJAX add-to-cart on archive page
 
 = 2.0.5 =
 * Updated: Compatible with WordPress 5.8 & WooCommerce 5.5.2
