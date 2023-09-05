@@ -3,20 +3,20 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.7
+Version: 2.0.8
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 5.8
+Tested up to: 5.8.1
 WC requires at least: 3.0
-WC tested up to: 5.6
+WC tested up to: 5.7.1
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.7' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.8' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WPCVS_SUPPORT' ) && define( 'WPCVS_SUPPORT', 'https://wpclever.net/support?utm_source=support&utm_medium=wpcvs&utm_campaign=wporg' );
@@ -87,6 +87,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 					// settings page
 					add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+
+					// settings link
+					add_filter( 'plugin_action_links', array( $this, 'wpcvs_action_links' ), 10, 2 );
+					add_filter( 'plugin_row_meta', array( $this, 'wpcvs_row_meta' ), 10, 2 );
 
 					// archive page
 					if ( get_option( 'wpcvs_archive_enable', 'no' ) === 'yes' ) {
@@ -411,6 +415,39 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					<?php
 				}
 
+				function wpcvs_action_links( $links, $file ) {
+					static $plugin;
+
+					if ( ! isset( $plugin ) ) {
+						$plugin = plugin_basename( __FILE__ );
+					}
+
+					if ( $plugin === $file ) {
+						$settings = '<a href="' . admin_url( 'admin.php?page=wpclever-wpcvs&tab=settings' ) . '">' . esc_html__( 'Settings', 'wpc-variation-swatches' ) . '</a>';
+						array_unshift( $links, $settings );
+					}
+
+					return (array) $links;
+				}
+
+				function wpcvs_row_meta( $links, $file ) {
+					static $plugin;
+
+					if ( ! isset( $plugin ) ) {
+						$plugin = plugin_basename( __FILE__ );
+					}
+
+					if ( $plugin === $file ) {
+						$row_meta = array(
+							'support' => '<a href="' . esc_url( WPCVS_DISCUSSION ) . '" target="_blank">' . esc_html__( 'Community support', 'wpc-variation-swatches' ) . '</a>',
+						);
+
+						return array_merge( $links, $row_meta );
+					}
+
+					return (array) $links;
+				}
+
 				function type_selector( $types ) {
 					global $pagenow;
 
@@ -432,7 +469,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						// is term
 						$term_id    = $term_or_tax->term_id;
 						$attr_id    = wc_attribute_taxonomy_id_by_name( $term_or_tax->taxonomy );
-						$attr_info  = wc_get_attribute( $attr_id );
+						$attr       = wc_get_attribute( $attr_id );
 						$wrap_start = '<tr class="form-field"><th><label>';
 						$wrap_mid   = '</label></th><td>';
 						$wrap_end   = '</td></tr>';
@@ -440,7 +477,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						// is taxonomy
 						$term_id    = 0;
 						$attr_id    = wc_attribute_taxonomy_id_by_name( $term_or_tax );
-						$attr_info  = wc_get_attribute( $attr_id );
+						$attr       = wc_get_attribute( $attr_id );
 						$wrap_start = '<div class="form-field"><label>';
 						$wrap_mid   = '</label>';
 						$wrap_end   = '</div>';
@@ -448,7 +485,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 					$wpcvs_tooltip = get_term_meta( $term_id, 'wpcvs_tooltip', true );
 
-					switch ( $attr_info->type ) {
+					switch ( $attr->type ) {
 						case 'button':
 							$wpcvs_val = get_term_meta( $term_id, 'wpcvs_button', true );
 							echo $wrap_start . esc_html__( 'Button', 'wpc-variation-swatches' ) . $wrap_mid . '<input id="wpcvs_button" name="wpcvs_button" value="' . esc_attr( $wpcvs_val ) . '" type="text"/>' . $wrap_end;
@@ -523,73 +560,71 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				}
 
 				function variation_attribute_options_html( $html, $args ) {
-					$wpcvs_html = '';
+					$options    = $args['options'];
+					$product    = $args['product'];
+					$attribute  = $args['attribute'];
 					$hint       = get_option( 'wpcvs_tooltip', 'top' );
 					$hint_class = $hint !== 'no' ? 'hint--' . $hint : '';
 					$style      = get_option( 'wpcvs_style', 'square' );
-					$attr_id    = wc_attribute_taxonomy_id_by_name( $args['attribute'] );
+					$attr_id    = wc_attribute_taxonomy_id_by_name( $attribute );
+					$wpcvs_html = '';
+
+					if ( empty( $options ) && ! empty( $product ) && ! empty( $attribute ) ) {
+						$attributes = $product->get_variation_attributes();
+						$options    = $attributes[ $attribute ];
+					}
 
 					if ( $attr_id ) {
-						$attr_info    = wc_get_attribute( $attr_id );
-						$curr['type'] = isset( $attr_info->type ) ? $attr_info->type : 'select';
-						$curr['slug'] = isset( $attr_info->slug ) ? $attr_info->slug : '';
-						$curr['name'] = isset( $attr_info->name ) ? $attr_info->name : '';
+						$attr      = wc_get_attribute( $attr_id );
+						$attr_type = isset( $attr->type ) ? $attr->type : 'select';
 
-						if ( ( $curr['type'] === 'select' ) && ( get_option( 'wpcvs_button_default', 'no' ) === 'yes' ) ) {
-							$curr['type'] = 'button';
+						$terms = wc_get_product_terms(
+							$product->get_id(),
+							$attribute,
+							array(
+								'fields' => 'all',
+							)
+						);
+
+						if ( ( $attr_type === 'select' ) && ( get_option( 'wpcvs_button_default', 'no' ) === 'yes' ) ) {
+							$attr_type = 'button';
 						}
 
-						if ( ( $curr['type'] !== '' ) && ( $curr['type'] !== 'select' ) ) {
-							$wpcvs_html .= '<div class="wpcvs-terms wpcvs-type-' . esc_attr( $curr['type'] ) . ' wpcvs-style-' . $style . '" data-attribute="' . esc_attr( $args['attribute'] ) . '">';
+						if ( ( $attr_type !== '' ) && ( $attr_type !== 'select' ) ) {
+							$wpcvs_html .= '<div class="wpcvs-terms wpcvs-type-' . esc_attr( $attr_type ) . ' wpcvs-style-' . $style . '" data-attribute="' . esc_attr( $attribute ) . '">';
 
-							switch ( $curr['type'] ) {
+							switch ( $attr_type ) {
 								case 'button' :
-									foreach ( $args['options'] as $l => $b ) {
-										$t = get_term_by( 'slug', $b, $attr_info->slug );
-
-										if ( $t ) {
-											$val        = get_term_meta( $t->term_id, 'wpcvs_button', true ) ?: $t->name;
-											$tooltip    = get_term_meta( $t->term_id, 'wpcvs_tooltip', true ) ?: $val;
-											$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $t->slug ) . '"><span>' . esc_html( $val ) . '</span></span>';
-										}
+									foreach ( $terms as $term ) {
+										$val        = get_term_meta( $term->term_id, 'wpcvs_button', true ) ?: $term->name;
+										$tooltip    = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $val;
+										$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span>' . esc_html( $val ) . '</span></span>';
 									}
 
 									break;
 								case 'color':
-									foreach ( $args['options'] as $l => $b ) {
-										$t = get_term_by( 'slug', $b, $attr_info->slug );
-
-										if ( $t ) {
-											$val        = get_term_meta( $t->term_id, 'wpcvs_color', true ) ?: '';
-											$tooltip    = get_term_meta( $t->term_id, 'wpcvs_tooltip', true ) ?: $t->name;
-											$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $t->slug ) . '"><span ' . ( ! empty( $val ) ? 'style="background-color: ' . esc_attr( $val ) . '"' : '' ) . '>' . esc_html( $val ) . '</span></span>';
-										}
+									foreach ( $terms as $term ) {
+										$val        = get_term_meta( $term->term_id, 'wpcvs_color', true ) ?: '';
+										$tooltip    = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
+										$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span ' . ( ! empty( $val ) ? 'style="background-color: ' . esc_attr( $val ) . '"' : '' ) . '>' . esc_html( $val ) . '</span></span>';
 									}
 
 									break;
 								case 'image':
-									foreach ( $args['options'] as $l => $b ) {
-										$t = get_term_by( 'slug', $b, $attr_info->slug );
-
-										if ( $t ) {
-											$val        = get_term_meta( $t->term_id, 'wpcvs_image', true ) ? wp_get_attachment_thumb_url( get_term_meta( $t->term_id, 'wpcvs_image', true ) ) : wc_placeholder_img_src();
-											$tooltip    = get_term_meta( $t->term_id, 'wpcvs_tooltip', true ) ?: $t->name;
-											$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $t->slug ) . '"><span><img src="' . esc_url( $val ) . '" alt="' . esc_attr( $t->name ) . '"/></span></span>';
-										}
+									foreach ( $terms as $term ) {
+										$val        = get_term_meta( $term->term_id, 'wpcvs_image', true ) ? wp_get_attachment_thumb_url( get_term_meta( $term->term_id, 'wpcvs_image', true ) ) : wc_placeholder_img_src();
+										$tooltip    = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
+										$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span><img src="' . esc_url( $val ) . '" alt="' . esc_attr( $term->name ) . '"/></span></span>';
 									}
 
 									break;
 								case 'radio':
 									$name = uniqid( 'wpcvs_radio_' );
 
-									foreach ( $args['options'] as $l => $b ) {
-										$t = get_term_by( 'slug', $b, $attr_info->slug );
-
-										if ( $t ) {
-											$val        = get_term_meta( $t->term_id, 'wpcvs_radio', true ) ?: $t->name;
-											$tooltip    = get_term_meta( $t->term_id, 'wpcvs_tooltip', true ) ?: $t->name;
-											$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $t->slug ) . '"><span><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $t->slug ) . '"/> ' . esc_html( $val ) . '</span></span>';
-										}
+									foreach ( $terms as $term ) {
+										$val        = get_term_meta( $term->term_id, 'wpcvs_radio', true ) ?: $term->name;
+										$tooltip    = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
+										$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $term->slug ) . '"/> ' . esc_html( $val ) . '</span></span>';
 									}
 
 									break;
@@ -602,10 +637,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					} else {
 						// custom attribute
 						if ( get_option( 'wpcvs_button_default', 'no' ) === 'yes' ) {
-							$wpcvs_html .= '<div class="wpcvs-terms wpcvs-type-button wpcvs-style-' . $style . '" data-attribute="' . sanitize_key( esc_attr( $args['attribute'] ) ) . '">';
+							$wpcvs_html .= '<div class="wpcvs-terms wpcvs-type-button wpcvs-style-' . $style . '" data-attribute="' . sanitize_key( esc_attr( $attribute ) ) . '">';
 
-							foreach ( $args['options'] as $opt ) {
-								$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $opt ) . '" title="' . esc_attr( $opt ) . '" data-term="' . esc_attr( $opt ) . '"><span>' . esc_html( $opt ) . '</span></span>';
+							foreach ( $options as $option ) {
+								$wpcvs_html .= '<span class="wpcvs-term ' . $hint_class . '" aria-label="' . esc_attr( $option ) . '" title="' . esc_attr( $option ) . '" data-term="' . esc_attr( $option ) . '"><span>' . esc_html( $option ) . '</span></span>';
 							}
 
 							$wpcvs_html .= '</div>';
@@ -624,11 +659,11 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 				function custom_columns_content( $columns, $column, $term_id ) {
 					if ( $column === 'wpcvs_value' ) {
-						$term      = get_term( $term_id );
-						$attr_id   = wc_attribute_taxonomy_id_by_name( $term->taxonomy );
-						$attr_info = wc_get_attribute( $attr_id );
+						$term    = get_term( $term_id );
+						$attr_id = wc_attribute_taxonomy_id_by_name( $term->taxonomy );
+						$attr    = wc_get_attribute( $attr_id );
 
-						switch ( $attr_info->type ) {
+						switch ( $attr->type ) {
 							case 'image':
 								$val = get_term_meta( $term_id, 'wpcvs_image', true );
 								echo '<img style="display: inline-block; width: 40px; height: 40px; background-color: #eee; box-sizing: border-box; border: 1px solid #eee;" src="' . esc_url( wp_get_attachment_thumb_url( $val ) ) . '"/>';
