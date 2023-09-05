@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.2.1
+Version: 2.2.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -16,7 +16,7 @@ WC tested up to: 7.2
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.2.1' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.2.2' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -713,7 +713,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							do_action( 'wpcvs_terms_above', $args );
 
 							$terms_class = apply_filters( 'wpcvs_terms_class', 'wpcvs-terms wpcvs-type-button wpcvs-style-' . $style, $options, $args );
-							echo '<div class="' . esc_attr( $terms_class ) . '" data-attribute="' . sanitize_key( esc_attr( $attribute ) ) . '">';
+							echo '<div class="' . esc_attr( $terms_class ) . '" data-attribute="' . esc_attr( wc_sanitize_taxonomy_name( $attribute ) ) . '">';
 							do_action( 'wpcvs_terms_before', $args );
 
 							foreach ( $options as $option ) {
