@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 5.8
-Stable tag: 2.0.9
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ WPC Variation Swatches is a beautiful color, image, radio and buttons variation 
 
 **WPC Variation Swatches for WooCommerce** will definitely kill the game for online shops and WooCommerce sites with an elegant, responsive look and impressive effects. There’s no better way to showcase your products in the best look and assist customers in choosing their preferred options. WPC Variation Swatches offers a variety of predefined styles for attributes of variable products, with the ability to use different selector types on a single product page and position tooltips at the best position for a great match with your theme/template.
 
-More remarkably, **WPC Variation Swatches** is fully compatible with other WPC plugins, which offers the chance to use swatches on a [Smart Bundle](https://wordpress.org/plugins/woo-product-bundle/) or [Smart Grouped Product](https://wordpress.org/plugins/wpc-grouped-product/) without the need to worry about the compatibility and experience.
+More remarkably, **WPC Variation Swatches** is fully compatible with other WPC plugins, which offers the chance to use swatches on a [Smart Bundle](https://wordpress.org/plugins/woo-product-bundle/), [Frequently Bought Together](https://wordpress.org/plugins/woo-bought-together/), [Force Sells](https://wordpress.org/plugins/wpc-force-sells/) or [Smart Grouped Product](https://wordpress.org/plugins/wpc-grouped-product/) without the need to worry about the compatibility and experience.
 
 = Live demo =
 
@@ -72,6 +72,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 2.1.0 =
+* Updated: Optimized the code
 
 = 2.0.9 =
 * Updated: Optimized the code

@@ -11,16 +11,16 @@
 
   $(document).on('click touch', '#wpcvs_upload_image', function(e) {
     // Uploading files
-    var file_frame_tm;
+    var wpcvs_media;
 
     e.preventDefault();
     // If the media frame already exists, reopen it.
-    if (file_frame_tm) {
-      file_frame_tm.open();
+    if (wpcvs_media) {
+      wpcvs_media.open();
       return;
     }
     // Create the media frame.
-    file_frame_tm = wp.media.frames.downloadable_file = wp.media({
+    wpcvs_media = wp.media.frames.downloadable_file = wp.media({
       title: 'Choose an image',
       button: {
         text: 'Use image',
@@ -28,8 +28,8 @@
       multiple: false,
     });
     // When an image is selected, run a callback.
-    file_frame_tm.on('select', function() {
-      var attachment = file_frame_tm.state().
+    wpcvs_media.on('select', function() {
+      var attachment = wpcvs_media.state().
           get('selection').
           first().
           toJSON();
@@ -40,7 +40,7 @@
       $('#wpcvs_remove_image').show();
     });
     // Finally, open the modal.
-    file_frame_tm.open();
+    wpcvs_media.open();
   });
 
   $(document).on('click touch', '#wpcvs_remove_image', function() {

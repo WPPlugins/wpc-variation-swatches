@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.9
+Version: 2.1.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,15 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 5.8
 WC requires at least: 3.0
-WC tested up to: 5.8
+WC tested up to: 6.0
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.9' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.1.0' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
-! defined( 'WPCVS_SUPPORT' ) && define( 'WPCVS_SUPPORT', 'https://wpclever.net/support?utm_source=support&utm_medium=wpcvs&utm_campaign=wporg' );
 ! defined( 'WPCVS_REVIEWS' ) && define( 'WPCVS_REVIEWS', 'https://wordpress.org/support/plugin/wpc-variation-swatches/reviews/?filter=5' );
 ! defined( 'WPCVS_CHANGELOG' ) && define( 'WPCVS_CHANGELOG', 'https://wordpress.org/plugins/wpc-variation-swatches/#developers' );
 ! defined( 'WPCVS_DISCUSSION' ) && define( 'WPCVS_DISCUSSION', 'https://wordpress.org/support/plugin/wpc-variation-swatches' );
@@ -113,13 +112,13 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					add_shortcode( 'wpcvs_archive', array( $this, 'shortcode_archive' ) );
 				}
 
-				function shortcode_archive( $atts ) {
-					$atts = shortcode_atts( array(
+				function shortcode_archive( $attrs ) {
+					$attrs = shortcode_atts( array(
 						'id' => null,
-					), $atts, 'wpcvs_archive' );
+					), $attrs, 'wpcvs_archive' );
 
 					ob_start();
-					$this->archive( $atts['id'] );
+					$this->archive( $attrs['id'] );
 
 					return ob_get_clean();
 				}
