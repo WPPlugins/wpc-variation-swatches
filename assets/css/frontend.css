@@ -139,3 +139,38 @@
 body.rtl .wpcvs-term {
     float: right;
 }
+
+/* Tippy */
+
+.wpcvs-tippy-inner {
+    padding: 5px 1px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpcvs-tippy-inner .wpcvs-tippy-title {
+    font-weight: 700;
+}
+
+.wpcvs-tippy-inner > span {
+    margin-bottom: 5px;
+}
+
+.wpcvs-tippy-inner > span:last-child {
+    margin-bottom: 0;
+}
+
+.wpcvs-tippy-inner .wpcvs-tippy-swatches span {
+    display: block;
+    width: 100%;
+    min-width: 150px;
+    min-height: 150px;
+    font-size: 0;
+}
+
+.wpcvs-tippy-swatches--color, .wpcvs-tippy-swatches--image img {
+    border-radius: 3px;
+}

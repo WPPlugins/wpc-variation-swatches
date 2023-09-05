@@ -95,6 +95,14 @@ window.wpcvs = {};
           e.preventDefault();
         });
 
+        // tooltip
+        if (wpcvs_vars.tooltip_lib === 'tippy') {
+          tippy('.tippy-tooltip', {
+            allowHTML: true,
+            interactive: true,
+          });
+        }
+
         $(document).trigger('wpcvs_init');
       },
     },
