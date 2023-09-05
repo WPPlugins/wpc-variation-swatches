@@ -168,9 +168,18 @@ window.wpcvs = {};
               $image.attr('data-src', $image.attr('src'));
             }
 
+            if ($image.attr('data-srcset') == undefined) {
+              $image.attr('data-srcset', $image.attr('srcset'));
+            }
+
             if (t['image']['thumb_src'] != undefined &&
                 t['image']['thumb_src'] != '') {
               $image.attr('src', t['image']['thumb_src']);
+            }
+
+            if (t['image']['srcset'] != undefined &&
+                t['image']['srcset'] != '') {
+              $image.attr('srcset', t['image']['srcset']);
             }
           }
 
@@ -212,6 +221,7 @@ window.wpcvs = {};
           if ($image.length) {
             // product image
             $image.attr('src', $image.attr('data-src'));
+            $image.attr('srcset', $image.attr('data-srcset'));
           }
 
           if ($price.length) {
