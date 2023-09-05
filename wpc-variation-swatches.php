@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.3.0
+Version: 2.3.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.1
 WC requires at least: 3.0
-WC tested up to: 7.3
+WC tested up to: 7.4
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.3.0' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.3.1' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -286,41 +286,36 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				function admin_menu_content() {
 					$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings';
 					?>
-                    <div class="wpclever_settings_page wrap">
-                        <h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Variation Swatches', 'wpc-variation-swatches' ) . ' ' . WPCVS_VERSION; ?></h1>
-                        <div class="wpclever_settings_page_desc about-text">
-                            <p>
+					<div class="wpclever_settings_page wrap">
+						<h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Variation Swatches', 'wpc-variation-swatches' ) . ' ' . WPCVS_VERSION; ?></h1>
+						<div class="wpclever_settings_page_desc about-text">
+							<p>
 								<?php printf( esc_html__( 'Thank you for using our plugin! If you are satisfied, please reward it a full five-star %s rating.', 'wpc-variation-swatches' ), '<span style="color:#ffb900">&#9733;&#9733;&#9733;&#9733;&#9733;</span>' ); ?>
-                                <br/>
-                                <a href="<?php echo esc_url( WPCVS_REVIEWS ); ?>"
-                                   target="_blank"><?php esc_html_e( 'Reviews', 'wpc-variation-swatches' ); ?></a> | <a
-                                        href="<?php echo esc_url( WPCVS_CHANGELOG ); ?>"
-                                        target="_blank"><?php esc_html_e( 'Changelog', 'wpc-variation-swatches' ); ?></a>
-                                | <a href="<?php echo esc_url( WPCVS_DISCUSSION ); ?>"
-                                     target="_blank"><?php esc_html_e( 'Discussion', 'wpc-variation-swatches' ); ?></a>
-                            </p>
-                        </div>
+								<br/>
+								<a href="<?php echo esc_url( WPCVS_REVIEWS ); ?>" target="_blank"><?php esc_html_e( 'Reviews', 'wpc-variation-swatches' ); ?></a> |
+								<a href="<?php echo esc_url( WPCVS_CHANGELOG ); ?>" target="_blank"><?php esc_html_e( 'Changelog', 'wpc-variation-swatches' ); ?></a> |
+								<a href="<?php echo esc_url( WPCVS_DISCUSSION ); ?>" target="_blank"><?php esc_html_e( 'Discussion', 'wpc-variation-swatches' ); ?></a>
+							</p>
+						</div>
 						<?php if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] ) { ?>
-                            <div class="notice notice-success is-dismissible">
-                                <p><?php esc_html_e( 'Settings updated.', 'wpc-variation-swatches' ); ?></p>
-                            </div>
+							<div class="notice notice-success is-dismissible">
+								<p><?php esc_html_e( 'Settings updated.', 'wpc-variation-swatches' ); ?></p>
+							</div>
 						<?php } ?>
-                        <div class="wpclever_settings_page_nav">
-                            <h2 class="nav-tab-wrapper">
-                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=settings' ); ?>"
-                                   class="<?php echo esc_attr( $active_tab === 'settings' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
+						<div class="wpclever_settings_page_nav">
+							<h2 class="nav-tab-wrapper">
+								<a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=settings' ); ?>" class="<?php echo esc_attr( $active_tab === 'settings' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
 									<?php esc_html_e( 'Settings', 'wpc-variation-swatches' ); ?>
-                                </a>
-                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=localization' ); ?>"
-                                   class="<?php echo esc_attr( $active_tab === 'localization' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
+								</a>
+								<a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=localization' ); ?>" class="<?php echo esc_attr( $active_tab === 'localization' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
 									<?php esc_html_e( 'Localization', 'wpc-variation-swatches' ); ?>
-                                </a>
-                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-kit' ); ?>" class="nav-tab">
+								</a>
+								<a href="<?php echo admin_url( 'admin.php?page=wpclever-kit' ); ?>" class="nav-tab">
 									<?php esc_html_e( 'Essential Kit', 'wpc-variation-swatches' ); ?>
-                                </a>
-                            </h2>
-                        </div>
-                        <div class="wpclever_settings_page_content">
+								</a>
+							</h2>
+						</div>
+						<div class="wpclever_settings_page_content">
 							<?php if ( $active_tab === 'settings' ) {
 								$button_default   = self::get_setting( 'button_default', 'no' );
 								$second_click     = self::get_setting( 'second_click', 'no' );
@@ -328,205 +323,198 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								$style            = self::get_setting( 'style', 'square' );
 								$archive_enable   = self::get_setting( 'archive_enable', 'no' );
 								$archive_position = self::get_setting( 'archive_position', 'before' );
+								$archive_limit    = self::get_setting( 'archive_limit', '10' );
 								?>
-                                <form method="post" action="options.php">
-                                    <table class="form-table">
-                                        <tr class="heading">
-                                            <th colspan="2">
+								<form method="post" action="options.php">
+									<table class="form-table">
+										<tr class="heading">
+											<th colspan="2">
 												<?php esc_html_e( 'General', 'wpc-variation-swatches' ); ?>
-                                            </th>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Button swatch by default', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <select name="wpcvs_settings[button_default]">
-                                                    <option value="yes" <?php selected( $button_default, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="no" <?php selected( $button_default, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
-                                                </select>
-                                                <span class="description">
+											</th>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Button swatch by default', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[button_default]">
+													<option value="yes" <?php selected( $button_default, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
+													<option value="no" <?php selected( $button_default, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+												</select> <span class="description">
                                                     <?php esc_html_e( 'Turn the default type to button type.', 'wpc-variation-swatches' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Enable second click to undo?', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <select name="wpcvs_settings[second_click]">
-                                                    <option value="yes" <?php selected( $second_click, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="no" <?php selected( $second_click, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
-                                                </select>
-                                                <span class="description">
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Enable second click to undo?', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[second_click]">
+													<option value="yes" <?php selected( $second_click, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
+													<option value="no" <?php selected( $second_click, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+												</select> <span class="description">
                                                     <?php esc_html_e( 'Enable/disable click again to undo the selection on current attribute.', 'wpc-variation-swatches' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Tooltip position', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <select name="wpcvs_settings[tooltip]">
-                                                    <option value="top" <?php selected( $tooltip, 'top' ); ?>><?php esc_html_e( 'Top', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="right" <?php selected( $tooltip, 'right' ); ?>><?php esc_html_e( 'Right', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="bottom" <?php selected( $tooltip, 'bottom' ); ?>><?php esc_html_e( 'Bottom', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="left" <?php selected( $tooltip, 'left' ); ?>><?php esc_html_e( 'Left', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="no" <?php selected( $tooltip, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Style', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <select name="wpcvs_settings[style]">
-                                                    <option value="square" <?php selected( $style, 'square' ); ?>><?php esc_html_e( 'Square', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="rounded" <?php selected( $style, 'rounded' ); ?>><?php esc_html_e( 'Rounded', 'wpc-variation-swatches' ); ?></option>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <tr class="heading">
-                                            <th colspan="2">
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Tooltip position', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[tooltip]">
+													<option value="top" <?php selected( $tooltip, 'top' ); ?>><?php esc_html_e( 'Top', 'wpc-variation-swatches' ); ?></option>
+													<option value="right" <?php selected( $tooltip, 'right' ); ?>><?php esc_html_e( 'Right', 'wpc-variation-swatches' ); ?></option>
+													<option value="bottom" <?php selected( $tooltip, 'bottom' ); ?>><?php esc_html_e( 'Bottom', 'wpc-variation-swatches' ); ?></option>
+													<option value="left" <?php selected( $tooltip, 'left' ); ?>><?php esc_html_e( 'Left', 'wpc-variation-swatches' ); ?></option>
+													<option value="no" <?php selected( $tooltip, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Style', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[style]">
+													<option value="square" <?php selected( $style, 'square' ); ?>><?php esc_html_e( 'Square', 'wpc-variation-swatches' ); ?></option>
+													<option value="rounded" <?php selected( $style, 'rounded' ); ?>><?php esc_html_e( 'Rounded', 'wpc-variation-swatches' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr class="heading">
+											<th colspan="2">
 												<?php esc_html_e( 'Shop/ Archive', 'wpc-variation-swatches' ); ?>
-                                            </th>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Enable', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <select name="wpcvs_settings[archive_enable]">
-                                                    <option value="yes" <?php selected( $archive_enable, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="no" <?php selected( $archive_enable, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
-                                                </select>
-                                                <span class="description">
+											</th>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Enable', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[archive_enable]">
+													<option value="yes" <?php selected( $archive_enable, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
+													<option value="no" <?php selected( $archive_enable, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+												</select> <span class="description">
                                                     <?php esc_html_e( 'Enable swatches for shop/ archive page.', 'wpc-variation-swatches' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Position', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <select name="wpcvs_settings[archive_position]">
-                                                    <option value="before" <?php selected( $archive_position, 'before' ); ?>><?php esc_html_e( 'Before add to cart button', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="after" <?php selected( $archive_position, 'after' ); ?>><?php esc_html_e( 'After add to cart button', 'wpc-variation-swatches' ); ?></option>
-                                                    <option value="none" <?php selected( $archive_position, 'none' ); ?>><?php esc_html_e( 'None', 'wpc-variation-swatches' ); ?></option>
-                                                </select>
-                                                <span class="description">
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Position', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<select name="wpcvs_settings[archive_position]">
+													<option value="before" <?php selected( $archive_position, 'before' ); ?>><?php esc_html_e( 'Before add to cart button', 'wpc-variation-swatches' ); ?></option>
+													<option value="after" <?php selected( $archive_position, 'after' ); ?>><?php esc_html_e( 'After add to cart button', 'wpc-variation-swatches' ); ?></option>
+													<option value="none" <?php selected( $archive_position, 'none' ); ?>><?php esc_html_e( 'None', 'wpc-variation-swatches' ); ?></option>
+												</select> <span class="description">
                                                     <?php printf( esc_html__( 'Swatches position on archive page. You also can use the shortcode: %s', 'wpc-variation-swatches' ), '<code>[wpcvs_archive]</code>' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Product wrapper selector', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Limit', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<input type="number" min="0" max="500" name="wpcvs_settings[archive_limit]" value="<?php echo esc_attr( $archive_limit ); ?>"/>
+												<span class="description">
+													<?php esc_html_e( 'Maximum terms of each attribute will be shown on archive page.', 'wpc-variation-swatches' ); ?>
+                                                </span>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Product wrapper selector', 'wpc-variation-swatches' ); ?></th>
+											<td>
 												<?php $archive_product = apply_filters( 'wpcvs_archive_product_selector', '' ); ?>
-                                                <input type="text" name="wpcvs_settings[archive_product]"
-                                                       value="<?php echo esc_attr( ! empty( $archive_product ) ? $archive_product : self::get_setting( 'archive_product' ) ); ?>"
+												<input type="text" name="wpcvs_settings[archive_product]" value="<?php echo esc_attr( ! empty( $archive_product ) ? $archive_product : self::get_setting( 'archive_product' ) ); ?>"
 													<?php echo( ! empty( $archive_product ) ? 'readonly' : 'placeholder=".product"' ); ?>/>
-                                                <span class="description">
+												<span class="description">
 													<?php printf( esc_html__( 'Archive product wrapper selector. Default: %s', 'wpc-variation-swatches' ), '<code>.product</code>' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Image selector', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Image selector', 'wpc-variation-swatches' ); ?></th>
+											<td>
 												<?php $archive_image = apply_filters( 'wpcvs_archive_image_selector', '' ); ?>
-                                                <input type="text" name="wpcvs_settings[archive_image]"
-                                                       value="<?php echo esc_attr( ! empty( $archive_image ) ? $archive_image : self::get_setting( 'archive_image' ) ); ?>"
+												<input type="text" name="wpcvs_settings[archive_image]" value="<?php echo esc_attr( ! empty( $archive_image ) ? $archive_image : self::get_setting( 'archive_image' ) ); ?>"
 													<?php echo( ! empty( $archive_image ) ? 'readonly' : 'placeholder=".attachment-woocommerce_thumbnail"' ); ?>/>
-                                                <span class="description">
+												<span class="description">
 													<?php printf( esc_html__( 'Archive product image selector to show variation image. Default: %s', 'wpc-variation-swatches' ), '<code>.attachment-woocommerce_thumbnail</code>' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Add to cart button selector', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Add to cart button selector', 'wpc-variation-swatches' ); ?></th>
+											<td>
 												<?php $archive_atc = apply_filters( 'wpcvs_archive_atc_selector', '' ); ?>
-                                                <input type="text" name="wpcvs_settings[archive_atc]"
-                                                       value="<?php echo esc_attr( ! empty( $archive_atc ) ? $archive_atc : self::get_setting( 'archive_atc' ) ); ?>"
+												<input type="text" name="wpcvs_settings[archive_atc]" value="<?php echo esc_attr( ! empty( $archive_atc ) ? $archive_atc : self::get_setting( 'archive_atc' ) ); ?>"
 													<?php echo( ! empty( $archive_atc ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
-                                                <span class="description">
+												<span class="description">
 													<?php printf( esc_html__( 'Archive add to cart button selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Add to cart text selector', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Add to cart text selector', 'wpc-variation-swatches' ); ?></th>
+											<td>
 												<?php $archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' ); ?>
-                                                <input type="text" name="wpcvs_settings[archive_atc_text]"
-                                                       value="<?php echo esc_attr( ! empty( $archive_atc_text ) ? $archive_atc_text : self::get_setting( 'archive_atc_text' ) ); ?>"
+												<input type="text" name="wpcvs_settings[archive_atc_text]" value="<?php echo esc_attr( ! empty( $archive_atc_text ) ? $archive_atc_text : self::get_setting( 'archive_atc_text' ) ); ?>"
 													<?php echo( ! empty( $archive_atc_text ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
-                                                <span class="description">
+												<span class="description">
 													<?php printf( esc_html__( 'Archive add to cart button text selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?>
                                                 </span>
-                                            </td>
-                                        </tr>
-                                        <tr class="heading">
-                                            <th colspan="2"><?php esc_html_e( 'Suggestion', 'wpc-variation-swatches' ); ?></th>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2">
-                                                To display custom engaging real-time messages on any wished positions,
-                                                please install <a
-                                                        href="https://wordpress.org/plugins/wpc-smart-messages/"
-                                                        target="_blank">WPC Smart Messages for WooCommerce</a> plugin.
-                                                It's free and
-                                                available now on the WordPress repository.
-                                            </td>
-                                        </tr>
-                                        <tr class="submit">
-                                            <th colspan="2">
-												<?php settings_fields( 'wpcvs_settings' ); ?>
-												<?php submit_button(); ?>
-                                            </th>
-                                        </tr>
-                                    </table>
-                                </form>
+											</td>
+										</tr>
+										<tr class="heading">
+											<th colspan="2"><?php esc_html_e( 'Suggestion', 'wpc-variation-swatches' ); ?></th>
+										</tr>
+										<tr>
+											<td colspan="2">
+												To display custom engaging real-time messages on any wished positions, please install
+												<a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free and available now on the WordPress repository.
+											</td>
+										</tr>
+										<tr class="submit">
+											<th colspan="2">
+												<?php settings_fields( 'wpcvs_settings' ); ?><?php submit_button(); ?>
+											</th>
+										</tr>
+									</table>
+								</form>
 							<?php } elseif ( $active_tab === 'localization' ) { ?>
-                                <form method="post" action="options.php">
-                                    <table class="form-table">
-                                        <tr class="heading">
-                                            <th scope="row"><?php esc_html_e( 'General', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
+								<form method="post" action="options.php">
+									<table class="form-table">
+										<tr class="heading">
+											<th scope="row"><?php esc_html_e( 'General', 'wpc-variation-swatches' ); ?></th>
+											<td>
 												<?php esc_html_e( 'Leave blank to use the default text and its equivalent translation in multiple languages.', 'wpc-variation-swatches' ); ?>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Add to cart', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <input type="text" class="regular-text"
-                                                       name="wpcvs_localization[add_to_cart]"
-                                                       value="<?php echo esc_attr( self::localization( 'add_to_cart' ) ); ?>"
-                                                       placeholder="<?php esc_attr_e( 'Add to cart', 'wpc-variation-swatches' ); ?>"/>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'Select options', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <input type="text" class="regular-text"
-                                                       name="wpcvs_localization[select_options]"
-                                                       value="<?php echo esc_attr( self::localization( 'select_options' ) ); ?>"
-                                                       placeholder="<?php esc_attr_e( 'Select options', 'wpc-variation-swatches' ); ?>"/>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th><?php esc_html_e( 'View cart', 'wpc-variation-swatches' ); ?></th>
-                                            <td>
-                                                <input type="text" class="regular-text"
-                                                       name="wpcvs_localization[view_cart]"
-                                                       value="<?php echo esc_attr( self::localization( 'view_cart' ) ); ?>"
-                                                       placeholder="<?php esc_attr_e( 'View cart', 'wpc-variation-swatches' ); ?>"/>
-                                            </td>
-                                        </tr>
-                                        <tr class="submit">
-                                            <th colspan="2">
-												<?php settings_fields( 'wpcvs_localization' ); ?>
-												<?php submit_button(); ?>
-                                            </th>
-                                        </tr>
-                                    </table>
-                                </form>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Add to cart', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<input type="text" class="regular-text" name="wpcvs_localization[add_to_cart]" value="<?php echo esc_attr( self::localization( 'add_to_cart' ) ); ?>" placeholder="<?php esc_attr_e( 'Add to cart', 'wpc-variation-swatches' ); ?>"/>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Select options', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<input type="text" class="regular-text" name="wpcvs_localization[select_options]" value="<?php echo esc_attr( self::localization( 'select_options' ) ); ?>" placeholder="<?php esc_attr_e( 'Select options', 'wpc-variation-swatches' ); ?>"/>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'View cart', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<input type="text" class="regular-text" name="wpcvs_localization[view_cart]" value="<?php echo esc_attr( self::localization( 'view_cart' ) ); ?>" placeholder="<?php esc_attr_e( 'View cart', 'wpc-variation-swatches' ); ?>"/>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'More', 'wpc-variation-swatches' ); ?></th>
+											<td>
+												<input type="text" class="regular-text" name="wpcvs_localization[more]" value="<?php echo esc_attr( self::localization( 'more' ) ); ?>" placeholder="<?php esc_attr_e( '+%d More', 'wpc-variation-swatches' ); ?>"/>
+											</td>
+										</tr>
+										<tr class="submit">
+											<th colspan="2">
+												<?php settings_fields( 'wpcvs_localization' ); ?><?php submit_button(); ?>
+											</th>
+										</tr>
+									</table>
+								</form>
 							<?php } ?>
-                        </div>
-                    </div>
+						</div>
+					</div>
 					<?php
 				}
 
@@ -624,18 +612,15 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							}
 
 							echo $wrap_start . 'Image' . $wrap_mid; ?>
-                            <div id="wpcvs_image_thumbnail" style="float: left; margin-right: 10px;"><img
-                                        src="<?php echo esc_url( $image ); ?>" width="60px" height="60px"/></div>
-                            <div style="line-height: 60px;">
-                                <input type="hidden" id="wpcvs_image" name="wpcvs_image"
-                                       value="<?php echo esc_attr( $wpcvs_val ); ?>"/>
-                                <button id="wpcvs_upload_image" type="button"
-                                        class="wpcvs_upload_image button"><?php esc_html_e( 'Upload/Add image', 'wpc-variation-swatches' ); ?>
-                                </button>
-                                <button id="wpcvs_remove_image" type="button"
-                                        class="wpcvs_remove_image button"><?php esc_html_e( 'Remove image', 'wpc-variation-swatches' ); ?>
-                                </button>
-                            </div>
+							<div id="wpcvs_image_thumbnail" style="float: left; margin-right: 10px;">
+								<img src="<?php echo esc_url( $image ); ?>" width="60px" height="60px"/></div>
+							<div style="line-height: 60px;">
+								<input type="hidden" id="wpcvs_image" name="wpcvs_image" value="<?php echo esc_attr( $wpcvs_val ); ?>"/>
+								<button id="wpcvs_upload_image" type="button" class="wpcvs_upload_image button"><?php esc_html_e( 'Upload/Add image', 'wpc-variation-swatches' ); ?>
+								</button>
+								<button id="wpcvs_remove_image" type="button" class="wpcvs_remove_image button"><?php esc_html_e( 'Remove image', 'wpc-variation-swatches' ); ?>
+								</button>
+							</div>
 							<?php
 							echo $wrap_end;
 							echo $wrap_start . 'Tooltip' . $wrap_mid . '<input id="wpcvs_tooltip" name="wpcvs_tooltip" value="' . esc_attr( $wpcvs_tooltip ) . '" type="text"/>' . $wrap_end;
@@ -678,6 +663,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$options    = $args['options'];
 					$product    = $args['product'];
 					$attribute  = $args['attribute'];
+					$count      = 0;
+					$limit      = absint( isset( $args['limit'] ) ? $args['limit'] : 0 );
 					$hint       = self::get_setting( 'tooltip', 'top' );
 					$hint_class = $hint !== 'no' ? 'hint--' . $hint : '';
 					$style      = self::get_setting( 'style', 'square' );
@@ -716,34 +703,46 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							switch ( $attr_type ) {
 								case 'button' :
 									foreach ( $terms as $term ) {
-										$val     = get_term_meta( $term->term_id, 'wpcvs_button', true ) ?: $term->name;
-										$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $val;
-										$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
-										do_action( 'wpcvs_term_before', $term );
-										echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span>' . esc_html( $val ) . '</span></span>', $term, $args );
-										do_action( 'wpcvs_term_after', $term );
+										if ( ! $limit || ( $count < $limit ) ) {
+											$val     = get_term_meta( $term->term_id, 'wpcvs_button', true ) ?: $term->name;
+											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $val;
+											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
+											do_action( 'wpcvs_term_before', $term );
+											echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span>' . esc_html( $val ) . '</span></span>', $term, $args );
+											do_action( 'wpcvs_term_after', $term );
+										}
+
+										$count ++;
 									}
 
 									break;
 								case 'color':
 									foreach ( $terms as $term ) {
-										$val     = get_term_meta( $term->term_id, 'wpcvs_color', true ) ?: '';
-										$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
-										$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
-										do_action( 'wpcvs_term_before', $term );
-										echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span ' . ( ! empty( $val ) ? 'style="background-color: ' . esc_attr( $val ) . '"' : '' ) . '>' . esc_html( $val ) . '</span></span>', $term, $args );
-										do_action( 'wpcvs_term_after', $term );
+										if ( ! $limit || ( $count < $limit ) ) {
+											$val     = get_term_meta( $term->term_id, 'wpcvs_color', true ) ?: '';
+											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
+											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
+											do_action( 'wpcvs_term_before', $term );
+											echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span ' . ( ! empty( $val ) ? 'style="background-color: ' . esc_attr( $val ) . '"' : '' ) . '>' . esc_html( $val ) . '</span></span>', $term, $args );
+											do_action( 'wpcvs_term_after', $term );
+										}
+
+										$count ++;
 									}
 
 									break;
 								case 'image':
 									foreach ( $terms as $term ) {
-										$val     = get_term_meta( $term->term_id, 'wpcvs_image', true ) ? wp_get_attachment_thumb_url( get_term_meta( $term->term_id, 'wpcvs_image', true ) ) : wc_placeholder_img_src();
-										$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
-										$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
-										do_action( 'wpcvs_term_before', $term );
-										echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span><img src="' . esc_url( $val ) . '" alt="' . esc_attr( $term->name ) . '"/></span></span>', $term, $args );
-										do_action( 'wpcvs_term_after', $term );
+										if ( ! $limit || ( $count < $limit ) ) {
+											$val     = get_term_meta( $term->term_id, 'wpcvs_image', true ) ? wp_get_attachment_thumb_url( get_term_meta( $term->term_id, 'wpcvs_image', true ) ) : wc_placeholder_img_src();
+											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
+											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
+											do_action( 'wpcvs_term_before', $term );
+											echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span><img src="' . esc_url( $val ) . '" alt="' . esc_attr( $term->name ) . '"/></span></span>', $term, $args );
+											do_action( 'wpcvs_term_after', $term );
+										}
+
+										$count ++;
 									}
 
 									break;
@@ -751,17 +750,25 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 									$name = uniqid( 'wpcvs_radio_' );
 
 									foreach ( $terms as $term ) {
-										$val     = get_term_meta( $term->term_id, 'wpcvs_radio', true ) ?: $term->name;
-										$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
-										$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
-										do_action( 'wpcvs_term_before', $term );
-										echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $term->slug ) . '"/> ' . esc_html( $val ) . '</span></span>', $term, $args );
-										do_action( 'wpcvs_term_after', $term );
+										if ( ! $limit || ( $count < $limit ) ) {
+											$val     = get_term_meta( $term->term_id, 'wpcvs_radio', true ) ?: $term->name;
+											$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
+											$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $term, $args );
+											do_action( 'wpcvs_term_before', $term );
+											echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $tooltip ) . '" title="' . esc_attr( $tooltip ) . '" data-term="' . esc_attr( $term->slug ) . '"><span><input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $term->slug ) . '"/> ' . esc_html( $val ) . '</span></span>', $term, $args );
+											do_action( 'wpcvs_term_after', $term );
+										}
+
+										$count ++;
 									}
 
 									break;
 								default:
 									break;
+							}
+
+							if ( $limit && ( $count > $limit ) ) {
+								echo apply_filters( 'wpcvs_more_html', '<span class="wpcvs-more"><a href="' . esc_url( $product->get_permalink() ) . '">' . sprintf( self::localization( 'more', esc_html__( '+%d More', 'wpc-variation-swatches' ) ), ( $count - $limit ) ) . '</a></span>', ( $count - $limit ) );
 							}
 
 							do_action( 'wpcvs_terms_after', $args );
@@ -778,10 +785,14 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							do_action( 'wpcvs_terms_before', $args );
 
 							foreach ( $options as $option ) {
-								$class = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $option, $args );
-								do_action( 'wpcvs_term_before', $option );
-								echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $option ) . '" title="' . esc_attr( $option ) . '" data-term="' . esc_attr( $option ) . '"><span>' . esc_html( $option ) . '</span></span>', $option, $args );
-								do_action( 'wpcvs_term_after', $option );
+								if ( ! $limit || ( $count < $limit ) ) {
+									$class = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $hint_class, $option, $args );
+									do_action( 'wpcvs_term_before', $option );
+									echo apply_filters( 'wpcvs_term_html', '<span class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $option ) . '" title="' . esc_attr( $option ) . '" data-term="' . esc_attr( $option ) . '"><span>' . esc_html( $option ) . '</span></span>', $option, $args );
+									do_action( 'wpcvs_term_after', $option );
+								}
+
+								$count ++;
 							}
 
 							do_action( 'wpcvs_terms_after', $args );
@@ -855,11 +866,11 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						do_action( 'wpcvs_archive_variations_before', $product );
 
 						foreach ( $attributes as $attribute_name => $options ) { ?>
-                            <div class="variation">
-                                <div class="label">
+							<div class="variation">
+								<div class="label">
 									<?php echo wc_attribute_label( $attribute_name ); ?>
-                                </div>
-                                <div class="select">
+								</div>
+								<div class="select">
 									<?php
 									$attr     = 'attribute_' . sanitize_title( $attribute_name );
 									$selected = isset( $_REQUEST[ $attr ] ) ? wc_clean( stripslashes( urldecode( $_REQUEST[ $attr ] ) ) ) : $product->get_variation_default_attribute( $attribute_name );
@@ -867,12 +878,13 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 										'options'          => $options,
 										'attribute'        => $attribute_name,
 										'product'          => $product,
+										'limit'            => self::get_setting( 'archive_limit', '10' ),
 										'selected'         => $selected,
 										'show_option_none' => esc_html__( 'Choose', 'wpc-variation-swatches' ) . ' ' . wc_attribute_label( $attribute_name )
 									) );
 									?>
-                                </div>
-                            </div>
+								</div>
+							</div>
 						<?php }
 
 						echo '<div class="reset">' . apply_filters( 'woocommerce_reset_variations_link', '<a class="reset_variations" href="#">' . esc_html__( 'Clear', 'wpc-variation-swatches' ) . '</a>' ) . '</div>';
@@ -908,9 +920,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 if ( ! function_exists( 'wpcvs_notice_wc' ) ) {
 	function wpcvs_notice_wc() {
 		?>
-        <div class="error">
-            <p><strong>WPC Variation Swatches</strong> requires WooCommerce version 3.0 or greater.</p>
-        </div>
+		<div class="error">
+			<p><strong>WPC Variation Swatches</strong> requires WooCommerce version 3.0 or greater.</p>
+		</div>
 		<?php
 	}
 }

@@ -23,6 +23,16 @@
     float: left;
 }
 
+.wpcvs-more {
+    display: inline-block;
+    margin: 6px 3px 0 3px;
+    padding: 3px;
+    height: 42px;
+    line-height: 42px;
+    position: relative;
+    float: left;
+}
+
 .wpcvs-term > span {
     display: block;
     height: 34px;
