@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 6.1
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,7 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 - [WPC Variations Table](https://wordpress.org/plugins/wpc-variations-table/)
 - [WPC Show Single Variations](https://wordpress.org/plugins/wpc-show-single-variations/)
 - [WPC Linked Variation](https://wordpress.org/plugins/wpc-linked-variation/)
+- [WPC Smart Messages](https://wordpress.org/plugins/wpc-smart-messages/ "WPC Smart Messages")
 
 == Installation ==
 
@@ -72,6 +73,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 2.2.1 =
+* Added: Compatible with WPC Smart Messages for WooCommerce
 
 = 2.2.0 =
 * Added: Function 'get_settings' & 'get_setting'
