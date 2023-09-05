@@ -114,15 +114,15 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 		function admin_menu() {
 			add_submenu_page( 'wpclever', esc_html__( 'WPC Essential Kit', 'wpc-kit' ), esc_html__( 'Essential Kit', 'wpc-kit' ), 'manage_options', 'wpclever-kit', array(
 				$this,
-				'settings_page'
+				'essential_kit_content'
 			) );
 		}
 
-		function settings_page() {
+		function essential_kit_content() {
 			add_thickbox();
 			?>
-            <div class="wpclever_settings_page wrap">
-                <h1>WPClever | Essential Kit</h1>
+            <div class="wpclever_page wpclever_essential_kit_page wrap">
+                <h1 style="margin-bottom: 20px">WPClever | Essential Kit</h1>
                 <div class="wp-list-table widefat plugin-install-network">
 					<?php
 					if ( ! function_exists( 'plugins_api' ) ) {
@@ -194,7 +194,7 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
                                 <div class="name column-name">
                                     <h3>
                                         <a class="thickbox" href="<?php echo esc_url( $details_link ); ?>">
-											<?php echo $plugin_info['name']; ?>
+											<?php echo esc_html( $plugin_info['name'] ); ?>
                                         </a>
                                     </h3>
                                 </div>

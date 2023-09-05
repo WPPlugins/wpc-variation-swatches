@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.1.1
+Version: 2.1.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.0
 WC requires at least: 3.0
-WC tested up to: 6.5
+WC tested up to: 6.7
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.1.1' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.1.2' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WPCVS_REVIEWS' ) && define( 'WPCVS_REVIEWS', 'https://wordpress.org/support/plugin/wpc-variation-swatches/reviews/?filter=5' );
@@ -27,7 +27,6 @@ defined( 'ABSPATH' ) || exit;
 include 'includes/wpc-dashboard.php';
 include 'includes/wpc-menu.php';
 include 'includes/wpc-kit.php';
-//include 'includes/wpc-notice.php';
 
 if ( ! function_exists( 'wpcvs_init' ) ) {
 	add_action( 'plugins_loaded', 'wpcvs_init', 11 );
@@ -85,6 +84,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					), 199, 2 );
 
 					// settings page
+					add_action( 'admin_init', array( $this, 'register_settings' ) );
 					add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 
 					// settings link
@@ -125,7 +125,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 				function add_to_cart() {
 					if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'wpcvs_nonce' ) ) {
-						die( esc_html__( 'Permissions check failed', 'wpc-variation-swatches' ) );
+						die( esc_html__( 'Permissions check failed!', 'wpc-variation-swatches' ) );
 					}
 
 					$product_id   = (int) $_POST['product_id'];
@@ -221,9 +221,23 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					wp_localize_script( 'wpcvs-backend', 'wpcvs_vars', $args );
 				}
 
+				function register_settings() {
+					// settings
+					register_setting( 'wpcvs_settings', 'wpcvs_button_default' );
+					register_setting( 'wpcvs_settings', 'wpcvs_second_click' );
+					register_setting( 'wpcvs_settings', 'wpcvs_tooltip' );
+					register_setting( 'wpcvs_settings', 'wpcvs_style' );
+					register_setting( 'wpcvs_settings', 'wpcvs_archive_enable' );
+					register_setting( 'wpcvs_settings', 'wpcvs_archive_position' );
+					register_setting( 'wpcvs_settings', 'wpcvs_archive_product' );
+					register_setting( 'wpcvs_settings', 'wpcvs_archive_image' );
+					register_setting( 'wpcvs_settings', 'wpcvs_archive_atc' );
+					register_setting( 'wpcvs_settings', 'wpcvs_archive_atc_text' );
+				}
+
 				function admin_menu() {
 					add_submenu_page( 'wpclever', esc_html__( 'WPC Variation Swatches', 'wpc-variation-swatches' ), esc_html__( 'Variation Swatches', 'wpc-variation-swatches' ), 'manage_options', 'wpclever-wpcvs', array(
-						&$this,
+						$this,
 						'admin_menu_content'
 					) );
 				}
@@ -245,6 +259,11 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                      target="_blank"><?php esc_html_e( 'Discussion', 'wpc-variation-swatches' ); ?></a>
                             </p>
                         </div>
+						<?php if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] ) { ?>
+                            <div class="notice notice-success is-dismissible">
+                                <p><?php esc_html_e( 'Settings updated.', 'wpc-variation-swatches' ); ?></p>
+                            </div>
+						<?php } ?>
                         <div class="wpclever_settings_page_nav">
                             <h2 class="nav-tab-wrapper">
                                 <a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=settings' ); ?>"
@@ -266,7 +285,6 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								$archive_position = get_option( 'wpcvs_archive_position', 'before' );
 								?>
                                 <form method="post" action="options.php">
-									<?php wp_nonce_field( 'update-options' ); ?>
                                     <table class="form-table">
                                         <tr class="heading">
                                             <th colspan="2">
@@ -398,11 +416,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                         </tr>
                                         <tr class="submit">
                                             <th colspan="2">
-                                                <input type="submit" name="submit" class="button button-primary"
-                                                       value="<?php esc_html_e( 'Update Options', 'wpc-variation-swatches' ); ?>"/>
-                                                <input type="hidden" name="action" value="update"/>
-                                                <input type="hidden" name="page_options"
-                                                       value="wpcvs_button_default,wpcvs_second_click,wpcvs_tooltip,wpcvs_style,wpcvs_archive_enable,wpcvs_archive_position,wpcvs_archive_product,wpcvs_archive_image,wpcvs_archive_atc,wpcvs_archive_atc_text"/>
+												<?php settings_fields( 'wpcvs_settings' ); ?>
+												<?php submit_button(); ?>
                                             </th>
                                         </tr>
                                     </table>
