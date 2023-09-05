@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.1.2
+Version: 2.1.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.0
 WC requires at least: 3.0
-WC tested up to: 6.7
+WC tested up to: 6.9
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.1.2' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.1.3' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WPCVS_REVIEWS' ) && define( 'WPCVS_REVIEWS', 'https://wordpress.org/support/plugin/wpc-variation-swatches/reviews/?filter=5' );
@@ -43,6 +43,16 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 		if ( ! class_exists( 'WPCleverWpcvs' ) && class_exists( 'WC_Product' ) ) {
 			class WPCleverWpcvs {
+				protected static $instance = null;
+
+				public static function instance() {
+					if ( is_null( self::$instance ) ) {
+						self::$instance = new self();
+					}
+
+					return self::$instance;
+				}
+
 				function __construct() {
 					add_action( 'init', array( $this, 'init' ) );
 
@@ -748,7 +758,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				}
 			}
 
-			new WPCleverWpcvs();
+			return WPCleverWpcvs::instance();
 		}
 	}
 }
