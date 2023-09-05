@@ -156,7 +156,7 @@ window.wpcvs = {};
 
       if ($atc_text.length) {
         // add to cart button text
-        $atc_text.text(wpcvs_vars.add_to_cart);
+        $atc_text.html(wpcvs_vars.add_to_cart);
       }
 
       if ($image.length) {
@@ -255,7 +255,7 @@ window.wpcvs = {};
 
       if ($atc_text.length) {
         // add to cart button text
-        $atc_text.text(wpcvs_vars.select_options);
+        $atc_text.html(wpcvs_vars.select_options);
       }
 
       if ($image.length) {
@@ -276,11 +276,11 @@ window.wpcvs = {};
 
   $(document).on('click touch', '.wpcvs_add_to_cart', function(e) {
     e.preventDefault();
-    var $this = $(this);
-    var $product = $this.closest(wpcvs_vars.archive_product);
+    var $btn = $(this);
+    var $product = $btn.closest(wpcvs_vars.archive_product);
     var attributes = {};
 
-    $this.removeClass('added error').addClass('loading');
+    $btn.removeClass('added error').addClass('loading');
 
     if ($product.length) {
       $product.find('a.added_to_cart').remove();
@@ -292,26 +292,38 @@ window.wpcvs = {};
       var data = {
         action: 'wpcvs_add_to_cart',
         nonce: wpcvs_vars.nonce,
-        product_id: $this.attr('data-product_id'),
-        variation_id: $this.attr('data-variation_id'),
-        quantity: $this.attr('data-quantity'),
+        product_id: $btn.attr('data-product_id'),
+        variation_id: $btn.attr('data-variation_id'),
+        quantity: $btn.attr('data-quantity'),
         attributes: JSON.stringify(attributes),
       };
 
       $.post(wpcvs_vars.ajax_url, data, function(response) {
         if (response) {
-          $this.removeClass('loading').
+          if (response.error && response.product_url) {
+            window.location = response.product_url;
+            return;
+          }
+
+          if ((typeof wc_add_to_cart_params !== 'undefined') &&
+              (wc_add_to_cart_params.cart_redirect_after_add === 'yes')) {
+            window.location = wc_add_to_cart_params.cart_url;
+            return;
+          }
+
+          $btn.removeClass('loading').
               addClass('added').
               after(wpcvs_vars.view_cart);
           $(document.body).
-              trigger('added_to_cart').
+              trigger('added_to_cart',
+                  [response.fragments, response.cart_hash, $btn]).
               trigger('wc_fragment_refresh');
         } else {
-          $this.removeClass('loading').addClass('error');
+          $btn.removeClass('loading').addClass('error');
         }
       });
 
-      $(document).trigger('wpcvs_add_to_cart', [$this, $product, attributes]);
+      $(document).trigger('wpcvs_add_to_cart', [$btn, $product, attributes]);
     }
   });
 }).apply(this, [window.wpcvs, jQuery]);

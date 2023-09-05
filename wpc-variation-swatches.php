@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.3.3
+Version: 2.3.4
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.3.3' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.3.4' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -187,11 +187,16 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						$item_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation );
 
 						if ( ! empty( $item_key ) ) {
-							echo true;
+							WC_AJAX::get_refreshed_fragments();
 						}
 					}
 
-					die();
+					$data = [
+						'error'       => true,
+						'product_url' => apply_filters( 'woocommerce_cart_redirect_after_error', get_permalink( $product_id ), $product_id ),
+					];
+
+					wp_send_json( $data );
 				}
 
 				function available_variation( $available, $variable, $variation ) {
