@@ -136,6 +136,7 @@ window.wpcvs = {};
             $(e['target']).closest(wpcvs_vars.archive_product).length) {
           var $product = $(e['target']).closest(wpcvs_vars.archive_product);
           var $atc = $product.find(wpcvs_vars.archive_atc);
+          var $atc_text = $product.find(wpcvs_vars.archive_atc_text);
           var $image = $product.find(wpcvs_vars.archive_image);
           var $price = $product.find('.price');
 
@@ -152,14 +153,18 @@ window.wpcvs = {};
             $atc.addClass('ajax_add_to_cart').
                 attr('data-product_id', t['variation_id']).
                 attr('data-product_sku', t['sku']).
-                attr('href', href + '?add-to-cart=' + t['variation_id']).
-                text(wpcvs_vars.add_to_cart);
+                attr('href', href + '?add-to-cart=' + t['variation_id']);
 
             if (!t['is_purchasable'] || !t['is_in_stock']) {
               $atc.addClass('disabled wc-variation-is-unavailable');
             } else {
               $atc.removeClass('disabled wc-variation-is-unavailable');
             }
+          }
+
+          if ($atc_text.length) {
+            // add to cart button text
+            $atc_text.text(wpcvs_vars.add_to_cart);
           }
 
           if ($image.length) {
@@ -203,6 +208,7 @@ window.wpcvs = {};
             $(e['target']).closest(wpcvs_vars.archive_product).length) {
           var $product = $(e['target']).closest(wpcvs_vars.archive_product);
           var $atc = $product.find(wpcvs_vars.archive_atc);
+          var $atc_text = $product.find(wpcvs_vars.archive_atc_text);
           var $image = $product.find(wpcvs_vars.archive_image);
           var $price = $product.find('.price');
 
@@ -214,8 +220,12 @@ window.wpcvs = {};
                 'ajax_add_to_cart disabled wc-variation-is-unavailable').
                 attr('data-product_id', '').
                 attr('data-product_sku', '').
-                attr('href', href).
-                text(wpcvs_vars.select_options);
+                attr('href', href);
+          }
+
+          if ($atc_text.length) {
+            // add to cart button text
+            $atc_text.text(wpcvs_vars.select_options);
           }
 
           if ($image.length) {

@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 5.7.2
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 2.0.4 =
+* Added: Filter hook: wpcvs_archive_atc_text_selector
 
 = 2.0.3 =
 * Added: Filter hooks: wpcvs_archive_product_selector, wpcvs_archive_image_selector, wpcvs_archive_atc_selector

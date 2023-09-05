@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.3
+Version: 2.0.4
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -16,7 +16,7 @@ WC tested up to: 5.4.1
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.3' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.4' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -144,14 +144,21 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						$archive_atc = get_option( 'wpcvs_archive_atc', '.add_to_cart_button' );
 					}
 
+					$archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' );
+
+					if ( empty( $archive_atc_text ) ) {
+						$archive_atc_text = get_option( 'wpcvs_archive_atc_text', '.add_to_cart_button' );
+					}
+
 					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', array(
-							'second_click'    => get_option( 'wpcvs_second_click', 'no' ),
-							'archive_enable'  => get_option( 'wpcvs_archive_enable', 'no' ),
-							'archive_product' => ! empty( $archive_product ) ? esc_attr( $archive_product ) : '.product',
-							'archive_image'   => ! empty( $archive_image ) ? esc_attr( $archive_image ) : '.attachment-woocommerce_thumbnail',
-							'archive_atc'     => ! empty( $archive_atc ) ? esc_attr( $archive_atc ) : '.add_to_cart_button',
-							'add_to_cart'     => esc_html__( 'Add to cart', 'wpc-variation-swatches' ),
-							'select_options'  => esc_html__( 'Select options', 'wpc-variation-swatches' ),
+							'second_click'     => get_option( 'wpcvs_second_click', 'no' ),
+							'archive_enable'   => get_option( 'wpcvs_archive_enable', 'no' ),
+							'archive_product'  => ! empty( $archive_product ) ? esc_attr( $archive_product ) : '.product',
+							'archive_image'    => ! empty( $archive_image ) ? esc_attr( $archive_image ) : '.attachment-woocommerce_thumbnail',
+							'archive_atc'      => ! empty( $archive_atc ) ? esc_attr( $archive_atc ) : '.add_to_cart_button',
+							'archive_atc_text' => ! empty( $archive_atc_text ) ? esc_attr( $archive_atc_text ) : '.add_to_cart_button',
+							'add_to_cart'      => esc_html__( 'Add to cart', 'wpc-variation-swatches' ),
+							'select_options'   => esc_html__( 'Select options', 'wpc-variation-swatches' ),
 						)
 					);
 				}
@@ -331,13 +338,25 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                                 </span>
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Add to cart text selector', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+												<?php $archive_atc_text = apply_filters( 'wpcvs_archive_atc_text_selector', '' ); ?>
+                                                <input type="text" name="wpcvs_archive_atc_text"
+                                                       value="<?php echo esc_attr( ! empty( $archive_atc_text ) ? $archive_atc_text : get_option( 'wpcvs_archive_atc_text' ) ); ?>"
+													<?php echo( ! empty( $archive_atc_text ) ? 'readonly' : 'placeholder=".add_to_cart_button"' ); ?>/>
+                                                <span class="description">
+													<?php printf( esc_html__( 'Archive add to cart button text selector. Default: %s', 'wpc-variation-swatches' ), '<code>.add_to_cart_button</code>' ); ?>
+                                                </span>
+                                            </td>
+                                        </tr>
                                         <tr class="submit">
                                             <th colspan="2">
                                                 <input type="submit" name="submit" class="button button-primary"
                                                        value="<?php esc_html_e( 'Update Options', 'wpc-variation-swatches' ); ?>"/>
                                                 <input type="hidden" name="action" value="update"/>
                                                 <input type="hidden" name="page_options"
-                                                       value="wpcvs_button_default,wpcvs_second_click,wpcvs_tooltip,wpcvs_style,wpcvs_archive_enable,wpcvs_archive_position,wpcvs_archive_product,wpcvs_archive_image,wpcvs_archive_atc"/>
+                                                       value="wpcvs_button_default,wpcvs_second_click,wpcvs_tooltip,wpcvs_style,wpcvs_archive_enable,wpcvs_archive_position,wpcvs_archive_product,wpcvs_archive_image,wpcvs_archive_atc,wpcvs_archive_atc_text"/>
                                             </th>
                                         </tr>
                                     </table>
