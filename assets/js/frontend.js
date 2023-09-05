@@ -141,26 +141,20 @@ window.wpcvs = {};
           var $price = $product.find('.price');
 
           if ($atc.length) {
-            // add to cart button
-            var href = $atc.attr('href');
-
-            if ($atc.attr('data-href') == undefined) {
-              $atc.attr('data-href', href);
-            }
-
-            href = $atc.attr('data-href');
-
-            $atc.addClass('ajax_add_to_cart').
-                attr('data-product_id', t['variation_id']).
-                attr('data-product_sku', t['sku']).
-                attr('href', href + '?add-to-cart=' + t['variation_id']);
+            $atc.addClass('wpcvs_add_to_cart').
+                attr('data-variation_id', t['variation_id']).
+                attr('data-product_sku', t['sku']);
 
             if (!t['is_purchasable'] || !t['is_in_stock']) {
               $atc.addClass('disabled wc-variation-is-unavailable');
             } else {
               $atc.removeClass('disabled wc-variation-is-unavailable');
             }
+
+            $atc.removeClass('added error loading');
           }
+
+          $product.find('a.added_to_cart').remove();
 
           if ($atc_text.length) {
             // add to cart button text
@@ -226,15 +220,15 @@ window.wpcvs = {};
           var $price = $product.find('.price');
 
           if ($atc.length) {
-            // add to cart button
-            var href = $atc.attr('data-href');
-
             $atc.removeClass(
-                'ajax_add_to_cart disabled wc-variation-is-unavailable').
-                attr('data-product_id', '').
-                attr('data-product_sku', '').
-                attr('href', href);
+                'wpcvs_add_to_cart disabled wc-variation-is-unavailable').
+                attr('data-variation_id', '0').
+                attr('data-product_sku', '');
+
+            $atc.removeClass('added error loading');
           }
+
+          $product.find('a.added_to_cart').remove();
 
           if ($atc_text.length) {
             // add to cart button text
@@ -254,6 +248,45 @@ window.wpcvs = {};
           }
 
           $(document).trigger('wpcvs_archive_reset_data');
+        }
+      });
+
+      $(document).on('click touch', '.wpcvs_add_to_cart', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var $product = $this.closest(wpcvs_vars.archive_product);
+        var attributes = {};
+
+        $this.removeClass('added error').addClass('loading');
+
+        if ($product.length) {
+          $product.find('a.added_to_cart').remove();
+
+          $product.find('[name^="attribute"]').each(function() {
+            attributes[$(this).attr('data-attribute_name')] = $(this).val();
+          });
+
+          var data = {
+            action: 'wpcvs_add_to_cart',
+            nonce: wpcvs_vars.nonce,
+            product_id: $this.attr('data-product_id'),
+            variation_id: $this.attr('data-variation_id'),
+            quantity: $this.attr('data-quantity'),
+            attributes: JSON.stringify(attributes),
+          };
+
+          $.post(wpcvs_vars.ajax_url, data, function(response) {
+            if (response) {
+              $this.removeClass('loading').
+                  addClass('added').
+                  after(wpcvs_vars.view_cart);
+              $(document.body).
+                  trigger('added_to_cart').
+                  trigger('wc_fragment_refresh');
+            } else {
+              $this.removeClass('loading').addClass('error');
+            }
+          });
         }
       });
     }

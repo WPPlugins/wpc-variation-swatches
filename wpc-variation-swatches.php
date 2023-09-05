@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.5
+Version: 2.0.6
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -16,7 +16,7 @@ WC tested up to: 5.6
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.5' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.6' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WPCVS_SUPPORT' ) && define( 'WPCVS_SUPPORT', 'https://wpclever.net/support?utm_source=support&utm_medium=wpcvs&utm_campaign=wporg' );
@@ -97,6 +97,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						}
 					}
 
+					// ajax add to cart
+					add_action( 'wp_ajax_wpcvs_add_to_cart', array( $this, 'add_to_cart' ) );
+					add_action( 'wp_ajax_nopriv_wpcvs_add_to_cart', array( $this, 'add_to_cart' ) );
+
 					// variation
 					add_filter( 'woocommerce_available_variation', array( $this, 'available_variation' ), 100, 3 );
 				}
@@ -114,6 +118,27 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$this->archive( $atts['id'] );
 
 					return ob_get_clean();
+				}
+
+				function add_to_cart() {
+					if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'wpcvs_nonce' ) ) {
+						die( esc_html__( 'Permissions check failed', 'wpc-variation-swatches' ) );
+					}
+
+					$product_id   = (int) $_POST['product_id'];
+					$variation_id = (int) $_POST['variation_id'];
+					$quantity     = (float) $_POST['quantity'];
+					$variation    = (array) json_decode( stripslashes( $_POST['attributes'] ) );
+
+					if ( $product_id && $variation_id ) {
+						$item_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation );
+
+						if ( ! empty( $item_key ) ) {
+							echo true;
+						}
+					}
+
+					die();
 				}
 
 				function available_variation( $available, $variable, $variation ) {
@@ -167,6 +192,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 
 					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', array(
+							'ajax_url'         => admin_url( 'admin-ajax.php' ),
+							'nonce'            => wp_create_nonce( 'wpcvs_nonce' ),
 							'second_click'     => get_option( 'wpcvs_second_click', 'no' ),
 							'archive_enable'   => get_option( 'wpcvs_archive_enable', 'no' ),
 							'archive_product'  => ! empty( $archive_product ) ? esc_attr( $archive_product ) : '.product',
@@ -175,6 +202,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							'archive_atc_text' => ! empty( $archive_atc_text ) ? esc_attr( $archive_atc_text ) : '.add_to_cart_button',
 							'add_to_cart'      => esc_html__( 'Add to cart', 'wpc-variation-swatches' ),
 							'select_options'   => esc_html__( 'Select options', 'wpc-variation-swatches' ),
+							'view_cart'        => '<a href="' . wc_get_cart_url() . '" class="added_to_cart wc-forward" title="' . esc_attr__( 'View cart', 'wpc-variation-swatches' ) . '">' . esc_html__( 'View cart', 'wpc-variation-swatches' ) . '</a>',
 						)
 					);
 				}
