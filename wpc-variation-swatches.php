@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.2.2
+Version: 2.2.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.1
 WC requires at least: 3.0
-WC tested up to: 7.2
+WC tested up to: 7.3
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.2.2' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.2.3' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -58,67 +58,64 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				function __construct() {
 					self::$settings = (array) get_option( 'wpcvs_settings', [] );
 
-					add_action( 'init', array( $this, 'init' ) );
-					add_action( 'wp_enqueue_scripts', array( $this, 'scripts' ) );
-					add_action( 'admin_enqueue_scripts', array( $this, 'admin_scripts' ) );
+					add_action( 'init', [ $this, 'init' ] );
+					add_action( 'wp_enqueue_scripts', [ $this, 'scripts' ] );
+					add_action( 'admin_enqueue_scripts', [ $this, 'admin_scripts' ] );
 
 					// add field for attributes
-					add_filter( 'product_attributes_type_selector', array( $this, 'type_selector' ) );
+					add_filter( 'product_attributes_type_selector', [ $this, 'type_selector' ] );
 
 					$attribute_taxonomies = wc_get_attribute_taxonomies();
 
 					foreach ( $attribute_taxonomies as $attribute_taxonomy ) {
-						add_action( 'pa_' . $attribute_taxonomy->attribute_name . '_add_form_fields', array(
+						add_action( 'pa_' . $attribute_taxonomy->attribute_name . '_add_form_fields', [
 							$this,
 							'show_field'
-						) );
-						add_action( 'pa_' . $attribute_taxonomy->attribute_name . '_edit_form_fields', array(
+						] );
+						add_action( 'pa_' . $attribute_taxonomy->attribute_name . '_edit_form_fields', [
 							$this,
 							'show_field'
-						) );
-						add_action( 'create_pa_' . $attribute_taxonomy->attribute_name, array(
-							$this,
-							'save_field'
-						) );
-						add_action( 'edited_pa_' . $attribute_taxonomy->attribute_name, array( $this, 'save_field' ) );
-						add_filter( "manage_edit-pa_{$attribute_taxonomy->attribute_name}_columns", array(
+						] );
+						add_action( 'create_pa_' . $attribute_taxonomy->attribute_name, [ $this, 'save_field' ] );
+						add_action( 'edited_pa_' . $attribute_taxonomy->attribute_name, [ $this, 'save_field' ] );
+						add_filter( "manage_edit-pa_{$attribute_taxonomy->attribute_name}_columns", [
 							$this,
 							'custom_columns'
-						) );
-						add_filter( "manage_pa_{$attribute_taxonomy->attribute_name}_custom_column", array(
+						] );
+						add_filter( "manage_pa_{$attribute_taxonomy->attribute_name}_custom_column", [
 							$this,
 							'custom_columns_content'
-						), 10, 3 );
+						], 10, 3 );
 					}
 
-					add_filter( 'woocommerce_dropdown_variation_attribute_options_html', array(
+					add_filter( 'woocommerce_dropdown_variation_attribute_options_html', [
 						$this,
 						'variation_attribute_options_html'
-					), 199, 2 );
+					], 199, 2 );
 
 					// settings page
-					add_action( 'admin_init', array( $this, 'register_settings' ) );
-					add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+					add_action( 'admin_init', [ $this, 'register_settings' ] );
+					add_action( 'admin_menu', [ $this, 'admin_menu' ] );
 
 					// settings link
-					add_filter( 'plugin_action_links', array( $this, 'wpcvs_action_links' ), 10, 2 );
-					add_filter( 'plugin_row_meta', array( $this, 'wpcvs_row_meta' ), 10, 2 );
+					add_filter( 'plugin_action_links', [ $this, 'wpcvs_action_links' ], 10, 2 );
+					add_filter( 'plugin_row_meta', [ $this, 'wpcvs_row_meta' ], 10, 2 );
 
 					// archive page
 					if ( self::get_setting( 'archive_enable', 'no' ) === 'yes' ) {
 						if ( self::get_setting( 'archive_position', 'before' ) === 'before' ) {
-							add_action( 'woocommerce_after_shop_loop_item', array( $this, 'archive' ), 9 );
+							add_action( 'woocommerce_after_shop_loop_item', [ $this, 'archive' ], 9 );
 						} elseif ( self::get_setting( 'archive_position', 'before' ) === 'after' ) {
-							add_action( 'woocommerce_after_shop_loop_item', array( $this, 'archive' ), 11 );
+							add_action( 'woocommerce_after_shop_loop_item', [ $this, 'archive' ], 11 );
 						}
 					}
 
 					// ajax add to cart
-					add_action( 'wp_ajax_wpcvs_add_to_cart', array( $this, 'add_to_cart' ) );
-					add_action( 'wp_ajax_nopriv_wpcvs_add_to_cart', array( $this, 'add_to_cart' ) );
+					add_action( 'wp_ajax_wpcvs_add_to_cart', [ $this, 'ajax_add_to_cart' ] );
+					add_action( 'wp_ajax_nopriv_wpcvs_add_to_cart', [ $this, 'ajax_add_to_cart' ] );
 
 					// variation
-					add_filter( 'woocommerce_available_variation', array( $this, 'available_variation' ), 100, 3 );
+					add_filter( 'woocommerce_available_variation', [ $this, 'available_variation' ], 100, 3 );
 
 					// WPC Smart Messages
 					add_filter( 'wpcsm_locations', [ $this, 'wpcsm_locations' ] );
@@ -126,7 +123,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					// HPOS compatibility
 					add_action( 'before_woocommerce_init', function () {
 						if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
-							\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WPCVS_FILE, true );
+							\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WPCVS_FILE );
 						}
 					} );
 				}
@@ -160,7 +157,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					return ob_get_clean();
 				}
 
-				function add_to_cart() {
+				function ajax_add_to_cart() {
 					if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'wpcvs_nonce' ) ) {
 						die( esc_html__( 'Permissions check failed!', 'wpc-variation-swatches' ) );
 					}

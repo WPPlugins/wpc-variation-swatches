@@ -10,7 +10,7 @@ if ( ! class_exists( 'WPCleverMenu' ) ) {
 		function admin_menu() {
 			add_menu_page(
 				'WPClever',
-				'WPClever⚡',
+				'WPClever',
 				'manage_options',
 				'wpclever',
 				array( $this, 'welcome_content' ),
