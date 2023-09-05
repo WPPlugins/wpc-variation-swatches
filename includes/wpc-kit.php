@@ -105,14 +105,14 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 		}
 
 		function admin_scripts() {
-			wp_enqueue_style( 'wpckit-backend', WPC_URI . 'assets/kit/css/backend.css' );
-			wp_enqueue_script( 'wpckit-backend', WPC_URI . 'assets/kit/js/backend.js', array(
+			wp_enqueue_style( 'wpc-kit', WPC_URI . 'assets/kit/css/backend.css' );
+			wp_enqueue_script( 'wpc-kit', WPC_URI . 'assets/kit/js/backend.js', array(
 				'jquery'
 			) );
 		}
 
 		function admin_menu() {
-			add_submenu_page( 'wpclever', esc_html__( 'WPC Essential Kit', 'wpckit' ), esc_html__( 'Essential Kit', 'wpckit' ), 'manage_options', 'wpclever-kit', array(
+			add_submenu_page( 'wpclever', esc_html__( 'WPC Essential Kit', 'wpc-kit' ), esc_html__( 'Essential Kit', 'wpc-kit' ), 'manage_options', 'wpclever-kit', array(
 				$this,
 				'settings_page'
 			) );
@@ -206,30 +206,30 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 													?>
                                                     <a href="<?php echo esc_url( $this->deactivate_plugin_link( $_plugin ) ); ?>"
                                                        class="button deactivate-now">
-														<?php esc_html_e( 'Deactivate', 'wpckit' ); ?>
+														<?php esc_html_e( 'Deactivate', 'wpc-kit' ); ?>
                                                     </a>
 													<?php
 												} else {
 													?>
                                                     <a href="<?php echo esc_url( $this->activate_plugin_link( $_plugin ) ); ?>"
                                                        class="button activate-now">
-														<?php esc_html_e( 'Activate', 'wpckit' ); ?>
+														<?php esc_html_e( 'Activate', 'wpc-kit' ); ?>
                                                     </a>
 													<?php
 												}
 											} else { ?>
                                                 <a href="<?php echo esc_url( $this->install_plugin_link( $_plugin ) ); ?>"
                                                    class="install-now button wpckit-install-now">
-													<?php esc_html_e( 'Install Now', 'wpckit' ); ?>
+													<?php esc_html_e( 'Install Now', 'wpc-kit' ); ?>
                                                 </a>
 											<?php } ?>
                                         </li>
                                         <li>
                                             <a href="<?php echo esc_url( $details_link ); ?>"
                                                class="thickbox open-plugin-details-modal"
-                                               aria-label="<?php echo esc_attr( sprintf( esc_html__( 'More information about %s', 'wpckit' ), $plugin_info['name'] ) ); ?>"
+                                               aria-label="<?php echo esc_attr( sprintf( esc_html__( 'More information about %s', 'wpc-kit' ), $plugin_info['name'] ) ); ?>"
                                                data-title="<?php echo esc_attr( $plugin_info['name'] ); ?>">
-												<?php esc_html_e( 'More Details', 'wpckit' ); ?>
+												<?php esc_html_e( 'More Details', 'wpc-kit' ); ?>
                                             </a>
                                         </li>
                                     </ul>
@@ -259,14 +259,14 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 											?>
                                             <a href="<?php echo esc_url( $this->deactivate_plugin_link( $_plugin, true ) ); ?>"
                                                class="button deactivate-now">
-												<?php esc_html_e( 'Deactivate', 'wpckit' ); ?>
+												<?php esc_html_e( 'Deactivate', 'wpc-kit' ); ?>
                                             </a>
 											<?php
 										} else {
 											?>
                                             <a href="<?php echo esc_url( $this->activate_plugin_link( $_plugin, true ) ); ?>"
                                                class="button activate-now">
-												<?php esc_html_e( 'Activate', 'wpckit' ); ?>
+												<?php esc_html_e( 'Activate', 'wpc-kit' ); ?>
                                             </a>
 											<?php
 										}
@@ -294,20 +294,20 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 
 								if ( isset( $plugin_info['version'] ) ) { ?>
                                     <div class="column-updated">
-										<?php echo esc_html__( 'Version', 'wpckit' ) . ' ' . $plugin_info['version']; ?>
+										<?php echo esc_html__( 'Version', 'wpc-kit' ) . ' ' . $plugin_info['version']; ?>
                                     </div>
 								<?php }
 
 								if ( isset( $plugin_info['active_installs'] ) ) { ?>
                                     <div class="column-downloaded">
-										<?php echo number_format_i18n( $plugin_info['active_installs'] ) . esc_html__( '+ Active Installations', 'wpckit' ); ?>
+										<?php echo number_format_i18n( $plugin_info['active_installs'] ) . esc_html__( '+ Active Installations', 'wpc-kit' ); ?>
                                     </div>
 								<?php }
 
 								if ( isset( $plugin_info['last_updated'] ) ) { ?>
                                     <div class="column-compatibility">
-                                        <strong><?php esc_html_e( 'Last Updated:', 'wpckit' ); ?></strong>
-                                        <span><?php printf( esc_html__( '%s ago', 'wpckit' ), esc_html( human_time_diff( strtotime( $plugin_info['last_updated'] ) ) ) ); ?></span>
+                                        <strong><?php esc_html_e( 'Last Updated:', 'wpc-kit' ); ?></strong>
+                                        <span><?php printf( esc_html__( '%s ago', 'wpc-kit' ), esc_html( human_time_diff( strtotime( $plugin_info['last_updated'] ) ) ) ); ?></span>
                                     </div>
 								<?php }
 
