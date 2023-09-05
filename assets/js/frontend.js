@@ -177,14 +177,27 @@ window.wpcvs = {};
               $image.attr('data-srcset', $image.attr('srcset'));
             }
 
-            if (t['image']['thumb_src'] != undefined &&
-                t['image']['thumb_src'] != '') {
-              $image.attr('src', t['image']['thumb_src']);
+            if ($image.attr('data-sizes') == undefined) {
+              $image.attr('data-sizes', $image.attr('sizes'));
             }
 
-            if (t['image']['srcset'] != undefined &&
-                t['image']['srcset'] != '') {
-              $image.attr('srcset', t['image']['srcset']);
+            if (t['image']['wpcvs_src'] != undefined &&
+                t['image']['wpcvs_src'] != '') {
+              $image.attr('src', t['image']['wpcvs_src']);
+            }
+
+            if (t['image']['wpcvs_srcset'] != undefined &&
+                t['image']['wpcvs_srcset'] != '') {
+              $image.attr('srcset', t['image']['wpcvs_srcset']);
+            } else {
+              $image.attr('srcset', '');
+            }
+
+            if (t['image']['wpcvs_sizes'] != undefined &&
+                t['image']['wpcvs_sizes'] != '') {
+              $image.attr('sizes', t['image']['wpcvs_sizes']);
+            } else {
+              $image.attr('sizes', '');
             }
           }
 
@@ -232,6 +245,7 @@ window.wpcvs = {};
             // product image
             $image.attr('src', $image.attr('data-src'));
             $image.attr('srcset', $image.attr('data-srcset'));
+            $image.attr('sizes', $image.attr('data-sizes'));
           }
 
           if ($price.length) {

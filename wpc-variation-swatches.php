@@ -3,21 +3,20 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.4
+Version: 2.0.5
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 5.7.2
+Tested up to: 5.8
 WC requires at least: 3.0
-WC tested up to: 5.4.1
+WC tested up to: 5.6
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.4' );
-! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.5' );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
 ! defined( 'WPCVS_SUPPORT' ) && define( 'WPCVS_SUPPORT', 'https://wpclever.net/support?utm_source=support&utm_medium=wpcvs&utm_campaign=wporg' );
@@ -97,6 +96,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							add_action( 'woocommerce_after_shop_loop_item', array( $this, 'archive' ), 11 );
 						}
 					}
+
+					// variation
+					add_filter( 'woocommerce_available_variation', array( $this, 'available_variation' ), 100, 3 );
 				}
 
 				function init() {
@@ -112,6 +114,20 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$this->archive( $atts['id'] );
 
 					return ob_get_clean();
+				}
+
+				function available_variation( $available, $variable, $variation ) {
+					$thumbnail_id   = $available['image_id'];
+					$thumbnail_size = apply_filters( 'woocommerce_thumbnail_size', 'woocommerce_thumbnail' );
+					$thumbnail_src  = wp_get_attachment_image_src( $thumbnail_id, $thumbnail_size );
+
+					if ( $thumbnail_id ) {
+						$available['image']['wpcvs_src']    = $thumbnail_src[0];
+						$available['image']['wpcvs_srcset'] = function_exists( 'wp_get_attachment_image_srcset' ) ? wp_get_attachment_image_srcset( $thumbnail_id, $thumbnail_size ) : false;
+						$available['image']['wpcvs_sizes']  = function_exists( 'wp_get_attachment_image_sizes' ) ? wp_get_attachment_image_sizes( $thumbnail_id, $thumbnail_size ) : false;
+					}
+
+					return $available;
 				}
 
 				function scripts() {
