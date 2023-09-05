@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.2.4
+Version: 2.3.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -16,7 +16,7 @@ WC tested up to: 7.3
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.2.4' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.3.0' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -45,6 +45,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 		if ( ! class_exists( 'WPCleverWpcvs' ) && class_exists( 'WC_Product' ) ) {
 			class WPCleverWpcvs {
 				protected static $settings = array();
+				protected static $localization = array();
 				protected static $instance = null;
 
 				public static function instance() {
@@ -56,7 +57,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				}
 
 				function __construct() {
-					self::$settings = (array) get_option( 'wpcvs_settings', [] );
+					self::$settings     = (array) get_option( 'wpcvs_settings', [] );
+					self::$localization = (array) get_option( 'wpcvs_localization', [] );
 
 					add_action( 'init', [ $this, 'init' ] );
 					add_action( 'wp_enqueue_scripts', [ $this, 'scripts' ] );
@@ -140,6 +142,18 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 
 					return apply_filters( 'wpcvs_get_setting', $setting, $name, $default );
+				}
+
+				public static function localization( $key = '', $default = '' ) {
+					$str = '';
+
+					if ( ! empty( $key ) && ! empty( self::$localization[ $key ] ) ) {
+						$str = self::$localization[ $key ];
+					} elseif ( ! empty( $default ) ) {
+						$str = $default;
+					}
+
+					return apply_filters( 'wpcvs_localization_' . $key, $str );
 				}
 
 				function init() {
@@ -237,9 +251,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							'archive_image'    => ! empty( $archive_image ) ? esc_attr( $archive_image ) : '.attachment-woocommerce_thumbnail',
 							'archive_atc'      => ! empty( $archive_atc ) ? esc_attr( $archive_atc ) : '.add_to_cart_button',
 							'archive_atc_text' => ! empty( $archive_atc_text ) ? esc_attr( $archive_atc_text ) : '.add_to_cart_button',
-							'add_to_cart'      => esc_html__( 'Add to cart', 'wpc-variation-swatches' ),
-							'select_options'   => esc_html__( 'Select options', 'wpc-variation-swatches' ),
-							'view_cart'        => '<a href="' . wc_get_cart_url() . '" class="added_to_cart wc-forward" title="' . esc_attr__( 'View cart', 'wpc-variation-swatches' ) . '">' . esc_html__( 'View cart', 'wpc-variation-swatches' ) . '</a>',
+							'add_to_cart'      => apply_filters( 'wpcvs_add_to_cart', self::localization( 'add_to_cart', esc_html__( 'Add to cart', 'wpc-variation-swatches' ) ) ),
+							'select_options'   => apply_filters( 'wpcvs_select_options', self::localization( 'select_options', esc_html__( 'Select options', 'wpc-variation-swatches' ) ) ),
+							'view_cart'        => apply_filters( 'wpcvs_view_cart', '<a href="' . wc_get_cart_url() . '" class="added_to_cart wc-forward" title="' . esc_attr( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '">' . esc_html( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '</a>' ),
 						)
 					);
 				}
@@ -258,6 +272,8 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				function register_settings() {
 					// settings
 					register_setting( 'wpcvs_settings', 'wpcvs_settings' );
+					// localization
+					register_setting( 'wpcvs_localization', 'wpcvs_localization' );
 				}
 
 				function admin_menu() {
@@ -294,6 +310,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                 <a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=settings' ); ?>"
                                    class="<?php echo esc_attr( $active_tab === 'settings' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
 									<?php esc_html_e( 'Settings', 'wpc-variation-swatches' ); ?>
+                                </a>
+                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-wpcvs&tab=localization' ); ?>"
+                                   class="<?php echo esc_attr( $active_tab === 'localization' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
+									<?php esc_html_e( 'Localization', 'wpc-variation-swatches' ); ?>
                                 </a>
                                 <a href="<?php echo admin_url( 'admin.php?page=wpclever-kit' ); ?>" class="nav-tab">
 									<?php esc_html_e( 'Essential Kit', 'wpc-variation-swatches' ); ?>
@@ -455,6 +475,50 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                         <tr class="submit">
                                             <th colspan="2">
 												<?php settings_fields( 'wpcvs_settings' ); ?>
+												<?php submit_button(); ?>
+                                            </th>
+                                        </tr>
+                                    </table>
+                                </form>
+							<?php } elseif ( $active_tab === 'localization' ) { ?>
+                                <form method="post" action="options.php">
+                                    <table class="form-table">
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'General', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+												<?php esc_html_e( 'Leave blank to use the default text and its equivalent translation in multiple languages.', 'wpc-variation-swatches' ); ?>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Add to cart', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text"
+                                                       name="wpcvs_localization[add_to_cart]"
+                                                       value="<?php echo esc_attr( self::localization( 'add_to_cart' ) ); ?>"
+                                                       placeholder="<?php esc_attr_e( 'Add to cart', 'wpc-variation-swatches' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Select options', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text"
+                                                       name="wpcvs_localization[select_options]"
+                                                       value="<?php echo esc_attr( self::localization( 'select_options' ) ); ?>"
+                                                       placeholder="<?php esc_attr_e( 'Select options', 'wpc-variation-swatches' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'View cart', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text"
+                                                       name="wpcvs_localization[view_cart]"
+                                                       value="<?php echo esc_attr( self::localization( 'view_cart' ) ); ?>"
+                                                       placeholder="<?php esc_attr_e( 'View cart', 'wpc-variation-swatches' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="submit">
+                                            <th colspan="2">
+												<?php settings_fields( 'wpcvs_localization' ); ?>
 												<?php submit_button(); ?>
                                             </th>
                                         </tr>
