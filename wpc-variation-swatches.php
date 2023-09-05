@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 2.0.1
+Version: 2.0.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -16,7 +16,7 @@ WC tested up to: 5.4.1
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.1' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '2.0.2' );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -29,6 +29,7 @@ defined( 'ABSPATH' ) || exit;
 include 'includes/wpc-dashboard.php';
 include 'includes/wpc-menu.php';
 include 'includes/wpc-kit.php';
+include 'includes/wpc-notice.php';
 
 if ( ! function_exists( 'wpcvs_init' ) ) {
 	add_action( 'plugins_loaded', 'wpcvs_init', 11 );
@@ -103,8 +104,12 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				}
 
 				function shortcode_archive( $atts ) {
+					$atts = shortcode_atts( array(
+						'id' => null,
+					), $atts, 'wpcvs_archive' );
+
 					ob_start();
-					$this->archive();
+					$this->archive( $atts['id'] );
 
 					return ob_get_clean();
 				}
@@ -574,8 +579,12 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 				}
 
-				function archive() {
-					global $product;
+				function archive( $product_id = null ) {
+					if ( $product_id ) {
+						$product = wc_get_product( $product_id );
+					} else {
+						global $product;
+					}
 
 					if ( ! $product || ! $product->is_type( 'variable' ) ) {
 						return;
