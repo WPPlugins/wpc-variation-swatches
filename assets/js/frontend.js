@@ -95,54 +95,6 @@ window.wpcvs = {};
           e.preventDefault();
         });
 
-        $(document).on('woocommerce_update_variation_values',
-            function(e) {
-              $(e['target']).find('select').each(function() {
-                var $this = $(this);
-                var $terms = $this.parent().parent().find('.wpcvs-terms');
-
-                $terms.find('.wpcvs-term').
-                    removeClass('wpcvs-enabled').
-                    addClass('wpcvs-disabled');
-
-                $this.find('option.enabled').each(function() {
-                  var val = $(this).val();
-
-                  $terms.find(
-                      '.wpcvs-term[data-term="' + val + '"]').
-                      removeClass('wpcvs-disabled').
-                      addClass('wpcvs-enabled');
-                });
-              });
-            });
-
-        $(document).on('reset_data', function(e) {
-          var $this = $(e['target']);
-
-          $this.find('.wpcvs-selected').
-              removeClass('wpcvs-selected').
-              find('input[type="radio"]').
-              prop('checked', false);
-
-          $this.find('select').each(function() {
-            var attr = $(this).attr('id');
-            var title = $(this).find('option:selected').text();
-            var term = $(this).val();
-
-            if (term != '') {
-              $(this).parent().parent().
-                  find('.wpcvs-term[data-term="' + term + '"]').
-                  addClass('wpcvs-selected').find('input[type="radio"]').
-                  prop('checked', true);
-
-              $(document).
-                  trigger('wpcvs_reset', [attr, term, title]);
-            }
-          });
-
-          $(document).trigger('wpcvs_reset_data', [$this]);
-        });
-
         $(document).trigger('wpcvs_init');
       },
     },
@@ -155,6 +107,27 @@ window.wpcvs = {};
       wpcvs.Swatches.init();
     }
   });
+
+  $(document).on('woocommerce_update_variation_values',
+      function(e) {
+        $(e['target']).find('select').each(function() {
+          var $this = $(this);
+          var $terms = $this.parent().parent().find('.wpcvs-terms');
+
+          $terms.find('.wpcvs-term').
+              removeClass('wpcvs-enabled').
+              addClass('wpcvs-disabled');
+
+          $this.find('option.enabled').each(function() {
+            var val = $(this).val();
+
+            $terms.find(
+                '.wpcvs-term[data-term="' + val + '"]').
+                removeClass('wpcvs-disabled').
+                addClass('wpcvs-enabled');
+          });
+        });
+      });
 
   $(document).on('found_variation', function(e, t) {
     if ($(e['target']).closest('.wpcvs_archive').length &&
@@ -236,9 +209,34 @@ window.wpcvs = {};
   });
 
   $(document).on('reset_data', function(e) {
-    if ($(e['target']).closest('.wpcvs_archive').length &&
-        $(e['target']).closest(wpcvs_vars.archive_product).length) {
-      var $product = $(e['target']).closest(wpcvs_vars.archive_product);
+    var $this = $(e['target']);
+
+    $this.find('.wpcvs-selected').
+        removeClass('wpcvs-selected').
+        find('input[type="radio"]').
+        prop('checked', false);
+
+    $this.find('select').each(function() {
+      var attr = $(this).attr('id');
+      var title = $(this).find('option:selected').text();
+      var term = $(this).val();
+
+      if (term != '') {
+        $(this).parent().parent().
+            find('.wpcvs-term[data-term="' + term + '"]').
+            addClass('wpcvs-selected').find('input[type="radio"]').
+            prop('checked', true);
+
+        $(document).trigger('wpcvs_reset', [attr, term, title]);
+      }
+    });
+
+    $(document).trigger('wpcvs_reset_data', [$this]);
+
+    // archive
+    if ($this.closest('.wpcvs_archive').length &&
+        $this.closest(wpcvs_vars.archive_product).length) {
+      var $product = $this.closest(wpcvs_vars.archive_product);
       var $atc = $product.find(wpcvs_vars.archive_atc);
       var $atc_text = $product.find(wpcvs_vars.archive_atc_text);
       var $image = $product.find(wpcvs_vars.archive_image);
