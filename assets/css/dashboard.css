@@ -126,6 +126,14 @@
     margin: 0;
 }
 
+.wpclever_settings_page .wpclever_settings_page_content > form {
+    margin: 0;
+}
+
+.wpclever_settings_page .wpclever_settings_page_content table {
+    margin: 0;
+}
+
 .wpclever_settings_page .wpclever_settings_page_content table tr.heading th, .wpclever_settings_page .wpclever_settings_page_content table tr.heading td, .wpclever_settings_page .wpclever_settings_page_content table tr.submit th, .wpclever_settings_page .wpclever_settings_page_content table tr.submit td {
     background-color: #fafafa;
     padding: 15px 20px;
@@ -140,10 +148,6 @@
 .wpclever_settings_page .wpclever_settings_page_content table tr.heading {
     border-bottom: 1px dashed #eee;
     border-left: 4px solid #23282d;
-}
-
-.wpclever_settings_page .wpclever_settings_page_content table {
-    margin: 0;
 }
 
 .wpclever_settings_page .wpclever_settings_page_content .wpclever_settings_page_content_text {
@@ -162,6 +166,24 @@
 .wpclever_settings_page .wpclever_settings_page_content table tr th, .wpclever_settings_page .wpclever_settings_page_content table tr td {
     padding: 15px 20px;
     border-bottom: 1px dashed #eee;
+}
+
+.wpclever_plugins_order {
+    margin-left: 10px;
+}
+
+.wpclever_plugins_order a:after {
+    content: '↑';
+    margin-left: 5px;
+}
+
+.wpclever_plugins_order a.wpclever_plugins_order_down:after {
+    content: '↓';
+}
+
+.wpclever_plugins_order, .wpclever_plugins_order a {
+    font-size: 13px;
+    font-weight: 400;
 }
 
 .wpclever_plugins_wrapper {
@@ -253,4 +275,10 @@ body.rtl .wpclever_settings_page .wpclever_settings_page_nav .nav-tab-wrapper a 
 body.rtl .wpclever_settings_page .wpclever_settings_page_content table tr.heading {
     border-left: none;
     border-right: 4px solid #23282d;
+}
+
+/* Premium */
+
+.wpc-premium, .wpc-premium a {
+    color: #c9356e;
 }
