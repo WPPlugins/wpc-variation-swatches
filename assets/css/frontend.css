@@ -120,6 +120,17 @@
     border-radius: 2px;
 }
 
+/* Stacked */
+
+.wpcvs-attributes-stacked .wpcvs-attribute-label label {
+    font-weight: 700;
+    color: #333333;
+}
+
+.wpcvs-attributes-stacked .wpcvs-attribute-label label:after {
+    content: ':';
+}
+
 /* Enable Single Replacement */
 
 .wpcvs-single-replacement-enable:not(.woovr-active) .single_variation_wrap .woocommerce-variation-description, .wpcvs-single-replacement-enable:not(.woovr-active) .single_variation_wrap .woocommerce-variation-price {

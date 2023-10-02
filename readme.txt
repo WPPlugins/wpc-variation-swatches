@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, variations, swatches
 Requires at least: 4.0
 Tested up to: 6.3
-Stable tag: 3.1.2
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 3.2.0 =
+* Added: Stacked layout for swatches on the single product page
 
 = 3.1.2 =
 * Added: Parameter 'hide' and 'link' for shortcode [wpcvs_archive], for example: [wpcvs_archive hide="pa_size,pa_color" link="true"]

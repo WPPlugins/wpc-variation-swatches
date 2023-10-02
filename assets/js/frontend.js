@@ -15,6 +15,7 @@ window.wpcvs = {};
         $term.each(function() {
           var $this = $(this),
               term = $this.attr('data-term'),
+              label = $this.attr('data-label'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
               $select = $this.closest('.wpcvs-terms').
                   parent().find('select#' + attr);
@@ -33,6 +34,12 @@ window.wpcvs = {};
             if ($select.val() !== '' && term === $select.val()) {
               $(this).addClass('wpcvs-selected').find('input[type="radio"]').
                   prop('checked', true);
+
+              // stacked
+              $(this).
+                  closest('.wpcvs-attribute').
+                  find('.wpcvs-attribute-selected').
+                  html(label);
             }
           }
         });
@@ -45,6 +52,7 @@ window.wpcvs = {};
           var $this = $(this),
               title = $this.attr('title'),
               term = $this.attr('data-term'),
+              label = $this.attr('data-label'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
               $select = $this.closest('.wpcvs-terms').
                   parent().find('select#' + attr);
@@ -85,6 +93,11 @@ window.wpcvs = {};
                 find('input[type="radio"]').
                 prop('checked', true);
 
+            // stacked
+            $this.closest('.wpcvs-attribute').
+                find('.wpcvs-attribute-selected').
+                html(label);
+
             $(document).trigger('wpcvs_select', [attr, term, title]);
             $(document).trigger('wpcvs_selected', [attr, term, title]); // deprecated
           } else {
@@ -97,6 +110,11 @@ window.wpcvs = {};
                   removeClass('wpcvs-selected').
                   find('input[type="radio"]').
                   prop('checked', false);
+
+              // stacked
+              $this.closest('.wpcvs-attribute').
+                  find('.wpcvs-attribute-selected').
+                  html('');
 
               $(document).trigger('wpcvs_deselect', [attr, term, title]);
               $(document).trigger('wpcvs_reset', [attr, term, title]); // deprecated
@@ -303,6 +321,9 @@ window.wpcvs = {};
         find('input[type="radio"]').
         prop('checked', false);
 
+    // stacked
+    $target.find('.wpcvs-attribute-selected').html('');
+
     $target.find('select').each(function() {
       var attr = $(this).attr('id');
       var title = $(this).find('option:selected').text();
@@ -313,6 +334,11 @@ window.wpcvs = {};
             find('.wpcvs-term[data-term="' + term + '"]').
             addClass('wpcvs-selected').find('input[type="radio"]').
             prop('checked', true);
+
+        // stacked
+        $(this).closest('.wpcvs-attribute').
+            find('.wpcvs-attribute-selected').
+            html(title);
 
         $(document).trigger('wpcvs_select', [attr, term, title]);
         $(document).trigger('wpcvs_selected', [attr, term, title]); // deprecated
