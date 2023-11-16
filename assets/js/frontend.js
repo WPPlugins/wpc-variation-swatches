@@ -8,8 +8,7 @@ window.wpcvs = {};
   $.extend(wpcvs, {
     Swatches: {
       init: function() {
-        var $term = $('.wpcvs-term'),
-            $active_term = $('.wpcvs-term:not(.wpcvs-disabled)');
+        var $term = $('.wpcvs-term');
 
         // load default value
         $term.each(function() {
@@ -44,7 +43,7 @@ window.wpcvs = {};
           }
         });
 
-        $active_term.unbind('click touch').on('click touch', function(e) {
+        $term.unbind('click touch').on('click touch', function(e) {
           if ($(this).hasClass('wpcvs-disabled')) {
             return false;
           }

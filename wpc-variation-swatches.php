@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WooCommerce Variation Swatches by WPClever
-Version: 3.2.1
+Version: 3.2.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -11,14 +11,13 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.3
 WC requires at least: 3.0
-WC tested up to: 8.1
+WC tested up to: 8.2
 */
-
-use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.2.1' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '3.2.2' );
+! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WPCVS_DIR' ) && define( 'WPCVS_DIR', plugin_dir_path( __FILE__ ) );
@@ -29,6 +28,7 @@ defined( 'ABSPATH' ) || exit;
 
 include 'includes/dashboard/wpc-dashboard.php';
 include 'includes/kit/wpc-kit.php';
+include 'includes/hpos.php';
 
 if ( ! function_exists( 'wpcvs_init' ) ) {
 	add_action( 'plugins_loaded', 'wpcvs_init', 11 );
@@ -130,13 +130,6 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 					// WPC Smart Messages
 					add_filter( 'wpcsm_locations', [ $this, 'wpcsm_locations' ] );
-
-					// HPOS compatibility
-					add_action( 'before_woocommerce_init', function () {
-						if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
-							FeaturesUtil::declare_compatibility( 'custom_order_tables', WPCVS_FILE );
-						}
-					} );
 				}
 
 				public static function get_settings() {
@@ -305,7 +298,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 						$archive_atc_text = self::get_setting( 'archive_atc_text' );
 					}
 
-					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', [
+					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', apply_filters( 'wpcvs_vars', [
 							'ajax_url'           => admin_url( 'admin-ajax.php' ),
 							'nonce'              => wp_create_nonce( 'wpcvs-security' ),
 							'tooltip_library'    => self::get_setting( 'tooltip_library', 'tippy' ),
@@ -327,7 +320,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							'add_to_cart'        => apply_filters( 'wpcvs_add_to_cart', self::localization( 'add_to_cart', esc_html__( 'Add to cart', 'wpc-variation-swatches' ) ) ),
 							'select_options'     => apply_filters( 'wpcvs_select_options', self::localization( 'select_options', esc_html__( 'Select options', 'wpc-variation-swatches' ) ) ),
 							'view_cart'          => apply_filters( 'wpcvs_view_cart', '<a href="' . wc_get_cart_url() . '" class="added_to_cart wc-forward" title="' . esc_attr( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '">' . esc_html( self::localization( 'view_cart', esc_html__( 'View cart', 'wpc-variation-swatches' ) ) ) . '</a>' ),
-						]
+						] )
 					);
 				}
 
