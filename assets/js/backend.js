@@ -3,10 +3,16 @@
 (function($) {
   $(function() {
     $('.wpcvs_color').wpColorPicker();
+
     // Only show the "remove image" button when needed
     if ('' === $('#wpcvs_image').val()) {
       $('#wpcvs_remove_image').hide();
     }
+
+    $('.wpcvs_groups_selector').selectWoo({
+      tags: true,
+      multiple: true,
+    });
   });
 
   $(document).on('click touch', '#wpcvs_upload_image', function(e) {

@@ -50,3 +50,13 @@ ul.wpcvs-selectors li {
 ul.wpcvs-selectors li input[type="text"] {
     width: 100%;
 }
+
+.wpcvs-form-field .select2-container {
+    width: 95%;
+    max-width: 95%;
+}
+
+div.wpcvs-form-field .select2-container {
+    width: 95% !important;
+    max-width: 95% !important;
+}

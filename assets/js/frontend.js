@@ -131,6 +131,7 @@ window.wpcvs = {};
           });
         }
 
+        $term.closest('.variations').addClass('wpcvs-initialized');
         $(document).trigger('wpcvs_init');
       },
     },
@@ -142,6 +143,8 @@ window.wpcvs = {};
     if (typeof wpcvs.Swatches !== 'undefined') {
       wpcvs.Swatches.init();
     }
+
+    $(document).trigger('wpcvs_variation_form');
   });
 
   $(document).on('woocommerce_update_variation_values', function(e) {
@@ -162,6 +165,8 @@ window.wpcvs = {};
             addClass('wpcvs-enabled');
       });
     });
+
+    $(document).trigger('wpcvs_update_variation_values', [e]);
   });
 
   $(document).on('found_variation', function(e, t) {
