@@ -12,8 +12,7 @@ window.wpcvs = {};
 
         // load default value
         $term.each(function() {
-          var $this = $(this),
-              term = $this.attr('data-term'),
+          var $this = $(this), term = $this.attr('data-term'),
               label = $this.attr('data-label'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
               $select = $this.closest('.wpcvs-terms').
@@ -48,10 +47,8 @@ window.wpcvs = {};
             return false;
           }
 
-          var $this = $(this),
-              title = $this.attr('title'),
-              term = $this.attr('data-term'),
-              label = $this.attr('data-label'),
+          var $this = $(this), title = $this.attr('title'),
+              term = $this.attr('data-term'), label = $this.attr('data-label'),
               attr = $this.closest('.wpcvs-terms').attr('data-attribute'),
               $select = $this.closest('.wpcvs-terms').
                   parent().find('select#' + attr);
@@ -126,8 +123,7 @@ window.wpcvs = {};
         // tooltip
         if (wpcvs_vars.tooltip_library === 'tippy') {
           tippy('.wpcvs-tippy-tooltip', {
-            allowHTML: true,
-            interactive: true,
+            allowHTML: true, interactive: true,
           });
         }
 
@@ -159,8 +155,7 @@ window.wpcvs = {};
       $this.find('option.enabled').each(function() {
         var val = $(this).val();
 
-        $terms.find(
-            '.wpcvs-term[data-term="' + val + '"]').
+        $terms.find('.wpcvs-term[data-term="' + val + '"]').
             removeClass('wpcvs-disabled').
             addClass('wpcvs-enabled');
       });
@@ -203,6 +198,16 @@ window.wpcvs = {};
         $atc_text.html(wpcvs_vars.add_to_cart);
       }
 
+      // WPC External Variations
+      $product.find('.wpcev-btn').remove();
+
+      if ((t.wpcev_btn !== undefined) && (t.wpcev_btn !== '')) {
+        $(wpcvs_decode_entities(t.wpcev_btn)).
+            removeClass('single_add_to_cart_button').
+            addClass('add_to_cart_button').
+            insertBefore($atc);
+      }
+
       if ($image.length) {
         // product image
         if ($image.data('o_src') == undefined) {
@@ -217,8 +222,8 @@ window.wpcvs = {};
           $image.data('o_sizes', $image.attr('sizes'));
         }
 
-        if (t['image']['wpcvs_src'] != undefined &&
-            t['image']['wpcvs_src'] != '') {
+        if (t['image']['wpcvs_src'] != undefined && t['image']['wpcvs_src'] !=
+            '') {
           $image.attr('src', t['image']['wpcvs_src']);
         } else {
           $image.attr('src', $image.data('o_src'));
@@ -375,6 +380,9 @@ window.wpcvs = {};
         $atc_text.html(wpcvs_vars.select_options);
       }
 
+      // WPC External Variations
+      $product.find('.wpcev-btn').remove();
+
       if ($image.length) {
         // product image
         $image.attr('src', $image.data('o_src'));
@@ -481,16 +489,14 @@ window.wpcvs = {};
     $(document).on('wpcvs_select', function(e, attr, term, title) {
       search.set('attribute_' + attr, term);
 
-      window.history.replaceState(null, null,
-          link + '?' + search.toString());
+      window.history.replaceState(null, null, link + '?' + search.toString());
     });
 
     $(document).on('wpcvs_deselect', function(e, attr, term, title) {
       search.delete('attribute_' + attr);
 
       if (search.toString() !== '') {
-        window.history.replaceState(null, null,
-            link + '?' + search.toString());
+        window.history.replaceState(null, null, link + '?' + search.toString());
       } else {
         window.history.replaceState(null, null, link);
       }
@@ -501,3 +507,10 @@ window.wpcvs = {};
     });
   }
 }).apply(this, [window.wpcvs, jQuery]);
+
+function wpcvs_decode_entities(encodedString) {
+  var textArea = document.createElement('textarea');
+  textArea.innerHTML = encodedString;
+
+  return textArea.value;
+}
