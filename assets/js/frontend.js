@@ -305,13 +305,13 @@ window.wpcvs = {};
 
         if ($desc.length) {
           if ($desc.data('o_desc') == undefined) {
-            $desc.data('o_desc', $desc.text());
+            $desc.data('o_desc', $desc.html());
           }
 
           if ((t.wpcvs_desc != undefined) && (t.wpcvs_desc != '')) {
-            $desc.find('p').text(t.wpcvs_desc);
+            $desc.addClass('wpcvs-desc').html(t.wpcvs_desc);
           } else {
-            $desc.find('p').text($desc.data('o_desc'));
+            $desc.removeClass('wpcvs-desc').html($desc.data('o_desc'));
           }
         }
 
@@ -418,7 +418,7 @@ window.wpcvs = {};
         }
 
         if ($desc.length) {
-          $desc.find('p').text($desc.data('o_desc'));
+          $desc.removeClass('wpcvs-desc').html($desc.data('o_desc'));
         }
 
         $(document).trigger('wpcvs_single_reset_data', [e]);
