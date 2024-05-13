@@ -1,14 +1,15 @@
 === WPC Variation Swatches for WooCommerce ===
 Contributors: wpclever
 Donate link: https://wpclever.net
-Tags: woocommerce, woo, wpc, variations, swatches
+Tags: woocommerce, wpc, variations, swatches, variation
 Requires at least: 4.0
 Tested up to: 6.4
-Stable tag: 4.0.2
+Version: 4.0.3
+Stable tag: 4.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes
+WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
 
 == Description ==
 
@@ -75,6 +76,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 4.0.3 =
+* Updated: Compatible with WP 6.4 & Woo 8.7
 
 = 4.0.2 =
 * Updated: Compatible with WP 6.4 & Woo 8.5
