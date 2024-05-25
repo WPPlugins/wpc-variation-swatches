@@ -3,21 +3,21 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.0.3
+Version: 4.0.4
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
 Domain Path: /languages/
 Requires Plugins: woocommerce
 Requires at least: 4.0
-Tested up to: 6.4
+Tested up to: 6.5
 WC requires at least: 3.0
-WC tested up to: 8.7
+WC tested up to: 8.8
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.0.3' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.0.4' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -361,7 +361,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 				}
 
 				function admin_menu_content() {
-					$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings';
+					$active_tab = sanitize_key( $_GET['tab'] ?? 'settings' );
 					?>
                     <div class="wpclever_settings_page wrap">
                         <h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Variation Swatches', 'wpc-variation-swatches' ) . ' ' . esc_html( WPCVS_VERSION ); ?></h1>
@@ -902,7 +902,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$product          = $args['product'];
 					$attribute        = $args['attribute'];
 					$count            = 0;
-					$limit            = absint( isset( $args['limit'] ) ? $args['limit'] : 0 );
+					$limit            = absint( $args['limit'] ?? 0 );
 					$tooltip_position = self::get_setting( 'tooltip_position', 'top' );
 					$tooltip_library  = self::get_setting( 'tooltip_library', 'tippy' );
 					$style            = self::get_setting( 'style', 'square' );
@@ -928,7 +928,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 					if ( $attr_id ) {
 						$attr          = wc_get_attribute( $attr_id );
-						$attr_type     = isset( $attr->type ) ? $attr->type : 'select';
+						$attr_type     = $attr->type ?? 'select';
 						$groups        = get_option( 'wpcvs_groups_' . $attr_id ) ?: [];
 						$grouped_terms = [];
 						$terms         = wc_get_product_terms(
