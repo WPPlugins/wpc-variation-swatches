@@ -10,8 +10,7 @@
     }
 
     $('.wpcvs_groups_selector').selectWoo({
-      tags: true,
-      multiple: true,
+      tags: true, multiple: true,
     });
   });
 
@@ -27,11 +26,9 @@
     }
     // Create the media frame.
     wpcvs_media = wp.media.frames.downloadable_file = wp.media({
-      title: 'Choose an image',
-      button: {
+      title: 'Choose an image', button: {
         text: 'Use image',
-      },
-      multiple: false,
+      }, multiple: false,
     });
     // When an image is selected, run a callback.
     wpcvs_media.on('select', function() {
@@ -39,10 +36,13 @@
           get('selection').
           first().
           toJSON();
+
       $('#wpcvs_image').val(attachment.id);
       $('#wpcvs_image_thumbnail').
           find('img').
-          attr('src', attachment.sizes.thumbnail.url);
+          attr('src', attachment.sizes.thumbnail
+              ? attachment.sizes.thumbnail.url
+              : attachment.url);
       $('#wpcvs_remove_image').show();
     });
     // Finally, open the modal.

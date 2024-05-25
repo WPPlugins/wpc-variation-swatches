@@ -1,3 +1,4 @@
+@charset "UTF-8";
 .wpcvs-empty, .wpcvs-terms + select:not(.wpcvs-select), .wpcvs-term.wpcvs-disabled:after, .wpcvs-term.wpcvs-disabled:before {
     display: none !important;
 }
@@ -10,13 +11,7 @@
     margin-right: 0;
 }
 
-.wpcvs-group {
-    flex-grow: 1;
-    display: block;
-    width: 100%;
-}
-
-.wpcvs-term {
+.wpcvs-terms .wpcvs-term {
     display: inline-block;
     cursor: pointer;
     text-align: center;
@@ -32,17 +27,7 @@
     float: none;
 }
 
-.wpcvs-more {
-    display: inline-block;
-    margin: 6px 3px 0 3px;
-    padding: 3px;
-    height: 42px;
-    line-height: 42px;
-    position: relative;
-    float: left;
-}
-
-.wpcvs-term > span {
+.wpcvs-terms .wpcvs-term > span {
     display: block;
     height: 34px;
     line-height: 34px;
@@ -51,8 +36,12 @@
     background-color: #efefef;
 }
 
-.wpcvs-term.wpcvs-selected > span:before {
-    content: '✓';
+.wpcvs-terms .wpcvs-term.wpcvs-selected {
+    border-color: green;
+}
+
+.wpcvs-terms .wpcvs-term.wpcvs-selected > span:last-child:before {
+    content: "✓";
     display: block;
     width: 16px;
     height: 16px;
@@ -69,85 +58,115 @@
     border: 2px solid #ffffff;
 }
 
-.wpcvs-term.wpcvs-selected {
-    border-color: green;
-}
-
-.wpcvs-term.wpcvs-disabled {
-    opacity: .4;
+.wpcvs-terms .wpcvs-term.wpcvs-disabled {
+    opacity: 0.4;
     cursor: default;
 }
 
-.wpcvs-type-button .wpcvs-term {
-    height: 42px;
-    min-width: 42px;
-    line-height: 40px;
-}
-
-.wpcvs-type-button .wpcvs-term > span {
-    padding: 0 20px;
-    border-radius: 2px;
-}
-
-.wpcvs-type-radio .wpcvs-term {
-    display: block;
-    width: calc(100% - 6px);
-    text-align: start;
-}
-
-.wpcvs-type-radio .wpcvs-term > span {
-    padding: 0 20px;
-    border-radius: 2px;
-}
-
-.wpcvs-type-radio .wpcvs-term input[type="radio"] {
-    outline: none;
-    margin-right: 10px;
-    pointer-events: none;
-}
-
-.wpcvs-type-color .wpcvs-term {
-    font-size: 0;
+.wpcvs-terms.wpcvs-type-image .wpcvs-term {
     height: 42px;
     width: 42px;
 }
 
-.wpcvs-type-color .wpcvs-term > span {
-    border-radius: 2px;
-}
-
-.wpcvs-type-image .wpcvs-term {
+.wpcvs-terms.wpcvs-type-image .wpcvs-term .wpcvs-term-image {
     font-size: 0;
-    height: 42px;
-    width: 42px;
 }
 
-.wpcvs-type-image .wpcvs-term img {
+.wpcvs-terms.wpcvs-type-image .wpcvs-term .wpcvs-term-image img {
     width: 100%;
     height: 100%;
     display: block;
     border-radius: 2px;
 }
 
-/* Stacked */
+.wpcvs-terms.wpcvs-type-color .wpcvs-term {
+    height: 42px;
+    width: 42px;
+}
 
+.wpcvs-terms.wpcvs-type-color .wpcvs-term .wpcvs-term-color {
+    font-size: 0;
+    border-radius: 2px;
+    width: 34px;
+    flex: 0 0 34px;
+}
+
+.wpcvs-terms.wpcvs-type-button .wpcvs-term {
+    height: 42px;
+    min-width: 42px;
+    line-height: 40px;
+}
+
+.wpcvs-terms.wpcvs-type-button .wpcvs-term > span {
+    padding: 0 10px;
+    border-radius: 2px;
+}
+
+.wpcvs-terms.wpcvs-type-radio .wpcvs-term {
+    display: flex;
+    align-items: center;
+    width: calc(100% - 6px);
+    text-align: start;
+}
+
+.wpcvs-terms.wpcvs-type-radio .wpcvs-term .wpcvs-term-radio {
+    width: 34px;
+    flex: 0 0 34px;
+    text-align: center;
+}
+
+.wpcvs-terms.wpcvs-type-radio .wpcvs-term .wpcvs-term-label {
+    padding: 0 10px;
+}
+
+.wpcvs-terms.wpcvs-type-radio .wpcvs-term input[type=radio] {
+    outline: none;
+    pointer-events: none;
+}
+
+.wpcvs-terms.wpcvs-show-label-yes .wpcvs-term {
+    display: flex;
+    align-items: center;
+    width: auto;
+}
+
+.wpcvs-terms.wpcvs-show-label-yes .wpcvs-term .wpcvs-term-label {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.wpcvs-group {
+    flex-grow: 1;
+    display: block;
+    width: 100%;
+}
+
+.wpcvs-more {
+    display: inline-block;
+    margin: 6px 3px 0 3px;
+    padding: 3px;
+    height: 42px;
+    line-height: 42px;
+    position: relative;
+    float: left;
+}
+
+/* Stacked */
 .wpcvs-attributes-stacked .wpcvs-attribute-label label {
     font-weight: 700;
     color: #333333;
 }
 
 .wpcvs-attributes-stacked .wpcvs-attribute-label label:after {
-    content: ':';
+    content: ":";
 }
 
 /* Enable Single Replacement */
-
 .wpcvs-single-replacement-enable:not(.woovr-active) .single_variation_wrap .woocommerce-variation-description, .wpcvs-single-replacement-enable:not(.woovr-active) .single_variation_wrap .woocommerce-variation-price {
     display: none !important;
 }
 
 /* Styles */
-
 .wpcvs-terms.wpcvs-style-rounded .wpcvs-term {
     border-radius: 21px;
 }
@@ -179,13 +198,11 @@ table.variations.wpcvs-initialized tr .value {
 }
 
 /* RTL */
-
 body.rtl .wpcvs-term {
     float: right;
 }
 
 /* Tippy */
-
 .wpcvs-tippy-inner {
     padding: 5px 1px;
     display: flex;
@@ -223,3 +240,5 @@ body.rtl .wpcvs-term {
     margin: 0 !important;
     padding: 0 !important;
 }
+
+/*# sourceMappingURL=frontend.css.map */
