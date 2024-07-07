@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the WPC Variation Swatches for WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPC Variation Swatches for WooCommerce 4.1.1\n"
+"Project-Id-Version: WPC Variation Swatches for WooCommerce 4.1.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpc-variation-swatches\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2024-05-25T03:38:18+00:00\n"
+"POT-Creation-Date: 2024-07-07T15:56:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0\n"
 "X-Domain: wpc-variation-swatches\n"
@@ -45,20 +45,20 @@ msgid "Custom name"
 msgstr ""
 
 #: wpc-variation-swatches.php:329
-#: wpc-variation-swatches.php:680
-#: wpc-variation-swatches.php:683
+#: wpc-variation-swatches.php:664
+#: wpc-variation-swatches.php:667
 msgid "Add to cart"
 msgstr ""
 
 #: wpc-variation-swatches.php:330
-#: wpc-variation-swatches.php:688
-#: wpc-variation-swatches.php:691
+#: wpc-variation-swatches.php:672
+#: wpc-variation-swatches.php:675
 msgid "Select options"
 msgstr ""
 
 #: wpc-variation-swatches.php:331
-#: wpc-variation-swatches.php:696
-#: wpc-variation-swatches.php:699
+#: wpc-variation-swatches.php:680
+#: wpc-variation-swatches.php:683
 msgid "View cart"
 msgstr ""
 
@@ -101,7 +101,7 @@ msgid "Essential Kit"
 msgstr ""
 
 #: wpc-variation-swatches.php:414
-#: wpc-variation-swatches.php:674
+#: wpc-variation-swatches.php:658
 msgid "General"
 msgstr ""
 
@@ -325,20 +325,16 @@ msgstr ""
 msgid "Add to cart button text selector. Default: %s"
 msgstr ""
 
-#: wpc-variation-swatches.php:648
-msgid "Suggestion"
-msgstr ""
-
-#: wpc-variation-swatches.php:676
+#: wpc-variation-swatches.php:660
 msgid "Leave blank to use the default text and its equivalent translation in multiple languages."
 msgstr ""
 
-#: wpc-variation-swatches.php:704
+#: wpc-variation-swatches.php:688
 msgid "More"
 msgstr ""
 
 #. translators: count
-#: wpc-variation-swatches.php:708
+#: wpc-variation-swatches.php:692
 #: wpc-variation-swatches.php:1120
 msgid "+%d More"
 msgstr ""

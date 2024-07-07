@@ -4,8 +4,8 @@ Donate link: https://wpclever.net
 Tags: woocommerce, wpc, variations, swatches, variation
 Requires at least: 4.0
 Tested up to: 6.5
-Version: 4.1.1
-Stable tag: 4.1.1
+Version: 4.1.2
+Stable tag: 4.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,10 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 4.1.2 =
+* Fixed: Minor CSS/JS issues in the backend
+* Updated: Compatible with WP 6.5 & Woo 9.0
 
 = 4.1.1 =
 * Fixed: Rounded style
