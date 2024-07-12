@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the WPC Variation Swatches for WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPC Variation Swatches for WooCommerce 4.1.2\n"
+"Project-Id-Version: WPC Variation Swatches for WooCommerce 4.1.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpc-variation-swatches\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2024-07-07T15:56:50+00:00\n"
+"POT-Creation-Date: 2024-07-12T07:17:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0\n"
 "X-Domain: wpc-variation-swatches\n"
@@ -335,7 +335,8 @@ msgstr ""
 
 #. translators: count
 #: wpc-variation-swatches.php:692
-#: wpc-variation-swatches.php:1120
+#: wpc-variation-swatches.php:1122
+#: wpc-variation-swatches.php:1157
 msgid "+%d More"
 msgstr ""
 
@@ -379,7 +380,7 @@ msgid "Fill in group labels then press Enter or select from the dropdown."
 msgstr ""
 
 #: wpc-variation-swatches.php:844
-#: wpc-variation-swatches.php:1164
+#: wpc-variation-swatches.php:1170
 msgid "Group"
 msgstr ""
 
@@ -396,7 +397,7 @@ msgstr ""
 #: wpc-variation-swatches.php:873
 #: wpc-variation-swatches.php:898
 #: wpc-variation-swatches.php:904
-#: wpc-variation-swatches.php:1166
+#: wpc-variation-swatches.php:1172
 msgid "Tooltip"
 msgstr ""
 
@@ -412,38 +413,38 @@ msgstr ""
 msgid "Label"
 msgstr ""
 
-#: wpc-variation-swatches.php:1165
+#: wpc-variation-swatches.php:1171
 msgid "Value"
 msgstr ""
 
-#: wpc-variation-swatches.php:1250
+#: wpc-variation-swatches.php:1257
 msgid "Choose"
 msgstr ""
 
-#: wpc-variation-swatches.php:1257
+#: wpc-variation-swatches.php:1264
 msgid "Clear"
 msgstr ""
 
-#: wpc-variation-swatches.php:1290
+#: wpc-variation-swatches.php:1297
 msgid "Above terms container"
 msgstr ""
 
-#: wpc-variation-swatches.php:1291
+#: wpc-variation-swatches.php:1298
 msgid "Below terms container"
 msgstr ""
 
-#: wpc-variation-swatches.php:1292
+#: wpc-variation-swatches.php:1299
 msgid "Before terms container"
 msgstr ""
 
-#: wpc-variation-swatches.php:1293
+#: wpc-variation-swatches.php:1300
 msgid "After terms container"
 msgstr ""
 
-#: wpc-variation-swatches.php:1294
+#: wpc-variation-swatches.php:1301
 msgid "Before term"
 msgstr ""
 
-#: wpc-variation-swatches.php:1295
+#: wpc-variation-swatches.php:1302
 msgid "After term"
 msgstr ""

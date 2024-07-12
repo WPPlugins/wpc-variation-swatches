@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.1.2
+Version: 4.1.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -12,12 +12,12 @@ Requires Plugins: woocommerce
 Requires at least: 4.0
 Tested up to: 6.5
 WC requires at least: 3.0
-WC tested up to: 9.0
+WC tested up to: 9.1
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.2' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.3' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -947,6 +947,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$product          = $args['product'];
 					$attribute        = $args['attribute'];
 					$count            = 0;
+					$archive          = wc_string_to_bool( $args['archive'] ?? false );
 					$limit            = absint( $args['limit'] ?? 0 );
 					$tooltip_position = self::get_setting( 'tooltip_position', 'top' );
 					$tooltip_library  = self::get_setting( 'tooltip_library', 'tippy' );
@@ -1018,7 +1019,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 									continue;
 								}
 
-								if ( $group !== 'wpcvs_no_group' ) {
+								if ( ! $archive && ( $group !== 'wpcvs_no_group' ) ) {
 									echo '<div class="wpcvs-group" data-group="' . esc_attr( $group ) . '">' . esc_html( $group ) . '</div>';
 								}
 
@@ -1110,8 +1111,9 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 											do_action( 'wpcvs_term_before', $term );
 											echo apply_filters( 'wpcvs_term_html', $term_html, $term, $args );
 											do_action( 'wpcvs_term_after', $term );
-											$count ++;
 										}
+
+										$count ++;
 									}
 								}
 							}
@@ -1149,6 +1151,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								}
 
 								$count ++;
+							}
+
+							if ( $limit && ( $count > $limit ) ) {
+								echo apply_filters( 'wpcvs_more_html', '<span class="wpcvs-more"><a href="' . esc_url( $product->get_permalink() ) . '">' . sprintf( self::localization( 'more', /* translators: count */ esc_html__( '+%d More', 'wpc-variation-swatches' ) ), ( $count - $limit ) ) . '</a></span>', ( $count - $limit ) );
 							}
 
 							do_action( 'wpcvs_terms_after', $args );
@@ -1245,6 +1251,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 										'options'          => $options,
 										'attribute'        => $attribute_name,
 										'product'          => $product,
+										'archive'          => true,
 										'limit'            => self::get_setting( 'archive_limit', '10' ),
 										'selected'         => $selected,
 										'show_option_none' => esc_html__( 'Choose', 'wpc-variation-swatches' ) . ' ' . wc_attribute_label( $attribute_name )
