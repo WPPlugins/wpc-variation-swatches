@@ -3,21 +3,21 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.1.3
+Version: 4.1.4
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
 Domain Path: /languages/
 Requires Plugins: woocommerce
 Requires at least: 4.0
-Tested up to: 6.5
+Tested up to: 6.6
 WC requires at least: 3.0
 WC tested up to: 9.1
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.3' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.4' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -313,6 +313,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							'tooltip_library'    => self::get_setting( 'tooltip_library', 'tippy' ),
 							'second_click'       => self::get_setting( 'second_click', 'no' ),
 							'is_product'         => apply_filters( 'wpcvs_is_product', is_product() ? 'yes' : 'no' ),
+							'archive_change_url' => apply_filters( 'wpcvs_archive_change_url', 'yes' ),
 							'single_change_url'  => self::get_setting( 'single_change_url', 'no' ),
 							'single_replacement' => self::get_setting( 'single_replacement', 'enable' ),
 							'single_product'     => ! empty( $single_product ) ? esc_attr( $single_product ) : '.product.product-type-variable',
@@ -1229,7 +1230,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 					if ( is_array( $attributes ) && ( count( $attributes ) > 0 ) ) {
 						do_action( 'wpcvs_archive_variations_form_above', $product );
-						echo '<div class="' . esc_attr( $form_class ) . '" data-product_id="' . absint( $product->get_id() ) . '" data-product_variations="' . esc_attr( $variations_attr ) . '" data-link="' . esc_url( $product->get_permalink() ) . '">';
+						echo '<div class="' . esc_attr( $form_class ) . '" data-product_id="' . absint( $product->get_id() ) . '" data-product_variations="' . esc_attr( $variations_attr ) . '" data-link="' . esc_url( $product->get_permalink() ) . '" action="' . esc_url( $product->get_permalink() ) . '">';
 						do_action( 'wpcvs_archive_variations_form_before', $product );
 						echo '<div class="variations">';
 						do_action( 'wpcvs_archive_variations_before', $product );

@@ -53,15 +53,6 @@ window.wpcvs = {};
               $select = $this.closest('.wpcvs-terms').
                   parent().find('select#' + attr);
 
-          if ($this.closest('.wpcvs_link').length) {
-            var link = new URL($this.closest('.wpcvs_link').data('link'));
-            var search = new URLSearchParams(link);
-
-            search.set('attribute_' + attr, term);
-            window.location = link + '?' + search.toString();
-            return false;
-          }
-
           if (!$select.length) {
             $select = $this.closest('.wpcvs-terms').parent().
                 find('select[data-attribute_name="attribute_' + attr + '"]');
@@ -114,6 +105,42 @@ window.wpcvs = {};
 
               $(document).trigger('wpcvs_deselect', [attr, term, title]);
               $(document).trigger('wpcvs_reset', [attr, term, title]); // deprecated
+            }
+          }
+
+          // link
+          var $form = $this.closest('.variations_form');
+          var new_link = '';
+          var link = new URL($form.attr('action'));
+          var search = new URLSearchParams(link.search);
+
+          $form.find('.wpcvs-term.wpcvs-selected').each(function() {
+            var $_this = $(this),
+                attr = $_this.closest('.wpcvs-terms').data('attribute'),
+                term = $_this.data('term');
+            search.set('attribute_' + attr, term);
+          });
+
+          if (search.toString() !== '') {
+            new_link = link + '?' + search.toString();
+          } else {
+            new_link = link;
+          }
+
+          if ($this.closest('form.variations_form').length) {
+            // change url for single
+            if (wpcvs_vars.single_change_url === 'yes') {
+              window.history.replaceState(null, null, new_link);
+            }
+          } else if ($this.closest('.wpcvs_archive.wpcvs_link').length) {
+            // redirect on archive
+            window.location = new_link;
+            return false;
+          } else if ($this.closest('.wpcvs_archive').length) {
+            // change url for archive
+            if (wpcvs_vars.archive_change_url === 'yes') {
+              $this.closest(wpcvs_vars.archive_product).
+                  find('a').attr('href', new_link);
             }
           }
 
@@ -400,6 +427,15 @@ window.wpcvs = {};
         $price.html($price.data('o_price'));
       }
 
+      // link
+      if (wpcvs_vars.archive_change_url === 'yes') {
+        var $form = $target.closest('.variations_form');
+        var link = new URL($form.attr('action'));
+
+        $target.closest(wpcvs_vars.archive_product).
+            find('a').attr('href', link);
+      }
+
       $(document).trigger('wpcvs_archive_reset_data', [e]);
     } else {
       // single
@@ -422,6 +458,14 @@ window.wpcvs = {};
         }
 
         $(document).trigger('wpcvs_single_reset_data', [e]);
+      }
+
+      // link
+      if (wpcvs_vars.single_change_url === 'yes') {
+        var $form = $target.closest('form.variations_form');
+        var link = new URL($form.attr('action'));
+
+        window.history.replaceState(null, null, link);
       }
     }
 
@@ -480,32 +524,6 @@ window.wpcvs = {};
       $(document).trigger('wpcvs_add_to_cart', [$btn, $product, attributes]);
     }
   });
-
-  if ((wpcvs_vars.single_change_url === 'yes') &&
-      (wpcvs_vars.is_product === 'yes')) {
-    var link = window.location.origin + window.location.pathname;
-    var search = new URLSearchParams(window.location.search);
-
-    $(document).on('wpcvs_select', function(e, attr, term, title) {
-      search.set('attribute_' + attr, term);
-
-      window.history.replaceState(null, null, link + '?' + search.toString());
-    });
-
-    $(document).on('wpcvs_deselect', function(e, attr, term, title) {
-      search.delete('attribute_' + attr);
-
-      if (search.toString() !== '') {
-        window.history.replaceState(null, null, link + '?' + search.toString());
-      } else {
-        window.history.replaceState(null, null, link);
-      }
-    });
-
-    $(document).on('click touch', '.reset_variations', function(e) {
-      window.history.replaceState(null, null, link);
-    });
-  }
 }).apply(this, [window.wpcvs, jQuery]);
 
 function wpcvs_decode_entities(encodedString) {
