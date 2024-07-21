@@ -175,7 +175,7 @@ window.wpcvs = {};
       var $this = $(this);
       var $terms = $this.parent().parent().find('.wpcvs-terms');
 
-      $terms.find('.wpcvs-term').
+      $terms.find('.wpcvs-term:not(.extra)').
           removeClass('wpcvs-enabled').
           addClass('wpcvs-disabled');
 

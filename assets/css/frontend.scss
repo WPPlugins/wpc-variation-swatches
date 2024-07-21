@@ -271,3 +271,38 @@ body.rtl .wpcvs-term {
   margin: 0 !important;
   padding: 0 !important;
 }
+
+/* Extra */
+
+table.wpcvs-variations {
+  table-layout: fixed;
+  margin: -1em 0 1em;
+
+  tr {
+    display: flex;
+    align-items: center;
+
+    th, td {
+      padding: 0;
+      list-style: none;
+      background-color: transparent;
+      vertical-align: middle;
+      display: initial;
+    }
+
+    .label {
+      width: 100px;
+      flex: 0 0 100px;
+
+      label {
+        font-weight: 700;
+        margin-right: 30px;
+        white-space: nowrap;
+      }
+    }
+
+    .value {
+      flex-grow: 1;
+    }
+  }
+}

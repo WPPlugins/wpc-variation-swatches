@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.1.4
+Version: 4.1.5
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -17,7 +17,7 @@ WC tested up to: 9.1
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.4' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.5' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -693,6 +693,14 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 													esc_attr_e( '+%d More', 'wpc-variation-swatches' ); ?>"/> </label>
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Option none', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+                                                <label>
+                                                    <input type="text" class="regular-text" name="wpcvs_localization[option_none]" value="<?php echo esc_attr( self::localization( 'option_none' ) ); ?>" placeholder="<?php /* translators: attribute name */
+													esc_attr_e( 'Choose %s', 'wpc-variation-swatches' ); ?>"/> </label>
+                                            </td>
+                                        </tr>
                                         <tr class="submit">
                                             <th colspan="2">
 												<?php settings_fields( 'wpcvs_localization' ); ?><?php submit_button(); ?>
@@ -947,6 +955,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$options          = $args['options'];
 					$product          = $args['product'];
 					$attribute        = $args['attribute'];
+					$extra            = $args['extra'] ?? false;
 					$count            = 0;
 					$archive          = wc_string_to_bool( $args['archive'] ?? false );
 					$limit            = absint( $args['limit'] ?? 0 );
@@ -1033,7 +1042,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 												if ( ! $limit || ( $count < $limit ) ) {
 													$val     = get_term_meta( $term->term_id, 'wpcvs_button', true ) ?: $term->name;
 													$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $val;
-													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
+													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class . ' ' . ( $extra ? 'extra' : '' ), $term, $args );
 
 													if ( $tooltip_library === 'tippy' ) {
 														$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
@@ -1051,7 +1060,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 												if ( ! $limit || ( $count < $limit ) ) {
 													$val     = get_term_meta( $term->term_id, 'wpcvs_color', true ) ?: '';
 													$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
-													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
+													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class . ' ' . ( $extra ? 'extra' : '' ), $term, $args );
 
 													if ( $tooltip_library === 'tippy' ) {
 														$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span><span class="wpcvs-tippy-swatches"><span class="wpcvs-tippy-swatches--color" ' . ( ! empty( $val ) ? 'style="background-color: ' . esc_attr( $val ) . '"' : '' ) . '>' . esc_html( $val ) . '</span></span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
@@ -1069,7 +1078,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 												if ( ! $limit || ( $count < $limit ) ) {
 													$val     = get_term_meta( $term->term_id, 'wpcvs_image', true ) ? wp_get_attachment_thumb_url( get_term_meta( $term->term_id, 'wpcvs_image', true ) ) : wc_placeholder_img_src();
 													$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
-													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
+													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class . ' ' . ( $extra ? 'extra' : '' ), $term, $args );
 
 													if ( $tooltip_library === 'tippy' ) {
 														$val_full        = get_term_meta( $term->term_id, 'wpcvs_image', true ) ? wp_get_attachment_image_url( get_term_meta( $term->term_id, 'wpcvs_image', true ), 'full' ) : wc_placeholder_img_src();
@@ -1090,7 +1099,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 												if ( ! $limit || ( $count < $limit ) ) {
 													$val     = get_term_meta( $term->term_id, 'wpcvs_radio', true ) ?: $term->name;
 													$tooltip = get_term_meta( $term->term_id, 'wpcvs_tooltip', true ) ?: $term->name;
-													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $term, $args );
+													$class   = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class . ' ' . ( $extra ? 'extra' : '' ), $term, $args );
 
 													if ( $tooltip_library === 'tippy' ) {
 														$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy wpcvs-tippy-' . esc_attr( $term->term_id ) . '"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $tooltip ) . '</span>' . ( ! empty( $term->description ) ? '<span class="wpcvs-tippy-desc">' . esc_html( $term->description ) . '</span>' : '' ) . '</span></span>' ) ) . '"';
@@ -1136,7 +1145,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 
 							foreach ( $options as $option ) {
 								if ( ! $limit || ( $count < $limit ) ) {
-									$class = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class, $option, $args );
+									$class = apply_filters( 'wpcvs_term_class', 'wpcvs-term ' . $tooltip_class . ' ' . ( $extra ? 'extra' : '' ), $option, $args );
 
 									if ( $tooltip_library === 'tippy' ) {
 										$tooltip_content = 'data-tippy-content="' . esc_attr( htmlentities( '<span class="wpcvs-tippy"><span class="wpcvs-tippy-inner"><span class="wpcvs-tippy-title">' . esc_html( $option ) . '</span></span></span>' ) ) . '"';
@@ -1248,15 +1257,15 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 									<?php
 									$attr     = 'attribute_' . sanitize_title( $attribute_name );
 									$selected = isset( $_REQUEST[ $attr ] ) ? wc_clean( stripslashes( urldecode( $_REQUEST[ $attr ] ) ) ) : $product->get_variation_default_attribute( $attribute_name );
-									wc_dropdown_variation_attribute_options( [
+									wc_dropdown_variation_attribute_options( apply_filters( 'wpcvs_dropdown_variation_attribute_options_args', [
 										'options'          => $options,
 										'attribute'        => $attribute_name,
 										'product'          => $product,
 										'archive'          => true,
 										'limit'            => self::get_setting( 'archive_limit', '10' ),
 										'selected'         => $selected,
-										'show_option_none' => esc_html__( 'Choose', 'wpc-variation-swatches' ) . ' ' . wc_attribute_label( $attribute_name )
-									] );
+										'show_option_none' => sprintf( self::localization( 'option_none', /* translators: attribute name */ esc_html__( 'Choose %s', 'wpc-variation-swatches' ) ), wc_attribute_label( $attribute_name ) )
+									] ) );
 									?>
                                 </div>
                             </div>
