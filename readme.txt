@@ -4,8 +4,8 @@ Donate link: https://wpclever.net
 Tags: woocommerce, wpc, variations, swatches, variation
 Requires at least: 4.0
 Tested up to: 6.6
-Version: 4.1.5
-Stable tag: 4.1.5
+Version: 4.1.6
+Stable tag: 4.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,9 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 4.1.6 =
+* Added: Option to change the product link when choosing attribute term
 
 = 4.1.5 =
 * Fixed: Minor CSS/JS issues in the backend

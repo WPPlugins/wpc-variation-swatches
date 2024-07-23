@@ -108,42 +108,6 @@ window.wpcvs = {};
             }
           }
 
-          // link
-          var $form = $this.closest('.variations_form');
-          var new_link = '';
-          var link = new URL($form.attr('action'));
-          var search = new URLSearchParams(link.search);
-
-          $form.find('.wpcvs-term.wpcvs-selected').each(function() {
-            var $_this = $(this),
-                attr = $_this.closest('.wpcvs-terms').data('attribute'),
-                term = $_this.data('term');
-            search.set('attribute_' + attr, term);
-          });
-
-          if (search.toString() !== '') {
-            new_link = link + '?' + search.toString();
-          } else {
-            new_link = link;
-          }
-
-          if ($this.closest('form.variations_form').length) {
-            // change url for single
-            if (wpcvs_vars.single_change_url === 'yes') {
-              window.history.replaceState(null, null, new_link);
-            }
-          } else if ($this.closest('.wpcvs_archive.wpcvs_link').length) {
-            // redirect on archive
-            window.location = new_link;
-            return false;
-          } else if ($this.closest('.wpcvs_archive').length) {
-            // change url for archive
-            if (wpcvs_vars.archive_change_url === 'yes') {
-              $this.closest(wpcvs_vars.archive_product).
-                  find('a').attr('href', new_link);
-            }
-          }
-
           e.preventDefault();
         });
 
@@ -154,6 +118,7 @@ window.wpcvs = {};
           });
         }
 
+        $term.closest('.variations_form').addClass('wpcvs-form-initialized');
         $term.closest('.variations').addClass('wpcvs-initialized');
         $(document).trigger('wpcvs_init');
       },
@@ -427,15 +392,6 @@ window.wpcvs = {};
         $price.html($price.data('o_price'));
       }
 
-      // link
-      if (wpcvs_vars.archive_change_url === 'yes') {
-        var $form = $target.closest('.variations_form');
-        var link = new URL($form.attr('action'));
-
-        $target.closest(wpcvs_vars.archive_product).
-            find('a').attr('href', link);
-      }
-
       $(document).trigger('wpcvs_archive_reset_data', [e]);
     } else {
       // single
@@ -458,14 +414,6 @@ window.wpcvs = {};
         }
 
         $(document).trigger('wpcvs_single_reset_data', [e]);
-      }
-
-      // link
-      if (wpcvs_vars.single_change_url === 'yes') {
-        var $form = $target.closest('form.variations_form');
-        var link = new URL($form.attr('action'));
-
-        window.history.replaceState(null, null, link);
       }
     }
 
@@ -524,6 +472,55 @@ window.wpcvs = {};
       $(document).trigger('wpcvs_add_to_cart', [$btn, $product, attributes]);
     }
   });
+
+  $(document).
+      on('change', '.variations_form select[name^="attribute_"]', function() {
+        // link
+        var $this = $(this);
+
+        if ($this.closest('.wpcvs_archive').length ||
+            $this.closest('.wpcvs-initialized').length ||
+            $this.closest('.wpcvs-form').length) {
+          var $form = $this.closest('.variations_form');
+          var link = new URL($form.attr('action'));
+          var search = new URLSearchParams(link.search);
+          var new_link = '';
+
+          $form.find('select[name^="attribute_"]').each(function() {
+            var $_this = $(this), attr = $_this.data('attribute_name'),
+                term = $_this.find(':selected').val();
+
+            if (term !== undefined && term !== '') {
+              search.set(attr, term);
+            } else {
+              search.delete(attr);
+            }
+          });
+
+          if (search.toString() !== '') {
+            new_link = link + '?' + search.toString();
+          } else {
+            new_link = link;
+          }
+
+          if ($this.closest('form.variations_form').length) {
+            // change url for single
+            if (wpcvs_vars.single_change_url === 'yes') {
+              window.history.replaceState(null, null, new_link);
+            }
+          } else if ($this.closest('.wpcvs_archive.wpcvs_link').length) {
+            // redirect
+            window.location = new_link;
+            return false;
+          } else if ($this.closest('.wpcvs_archive').length) {
+            // change url for archive
+            if (wpcvs_vars.archive_change_url === 'yes') {
+              $this.closest(wpcvs_vars.archive_product).
+                  find(wpcvs_vars.archive_link).attr('href', new_link);
+            }
+          }
+        }
+      });
 }).apply(this, [window.wpcvs, jQuery]);
 
 function wpcvs_decode_entities(encodedString) {

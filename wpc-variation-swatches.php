@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.1.5
+Version: 4.1.6
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -17,7 +17,7 @@ WC tested up to: 9.1
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.5' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.6' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -266,6 +266,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					wp_enqueue_script( 'wpcvs-frontend', WPCVS_URI . 'assets/js/frontend.js', [ 'jquery' ], WPCVS_VERSION, true );
 
 					// single selector
+
 					if ( empty( $single_product = apply_filters( 'wpcvs_single_product_selector', '' ) ) ) {
 						$single_product = self::get_setting( 'single_product' );
 					}
@@ -283,8 +284,13 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 
 					// archive selector
+
 					if ( empty( $archive_product = apply_filters( 'wpcvs_archive_product_selector', '' ) ) ) {
 						$archive_product = self::get_setting( 'archive_product' );
+					}
+
+					if ( empty( $archive_link = apply_filters( 'wpcvs_archive_link_selector', '' ) ) ) {
+						$archive_link = self::get_setting( 'archive_link' );
 					}
 
 					if ( empty( $archive_image = apply_filters( 'wpcvs_archive_image_selector', '' ) ) ) {
@@ -313,7 +319,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							'tooltip_library'    => self::get_setting( 'tooltip_library', 'tippy' ),
 							'second_click'       => self::get_setting( 'second_click', 'no' ),
 							'is_product'         => apply_filters( 'wpcvs_is_product', is_product() ? 'yes' : 'no' ),
-							'archive_change_url' => apply_filters( 'wpcvs_archive_change_url', 'yes' ),
+							'archive_change_url' => self::get_setting( 'archive_change_url', 'no' ),
 							'single_change_url'  => self::get_setting( 'single_change_url', 'no' ),
 							'single_replacement' => self::get_setting( 'single_replacement', 'enable' ),
 							'single_product'     => ! empty( $single_product ) ? esc_attr( $single_product ) : '.product.product-type-variable',
@@ -322,6 +328,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 							'single_desc'        => ! empty( $single_desc ) ? esc_attr( $single_desc ) : '.summary > .woocommerce-product-details__short-description',
 							'archive_enable'     => self::get_setting( 'archive_enable', 'no' ),
 							'archive_product'    => ! empty( $archive_product ) ? esc_attr( $archive_product ) : '.product',
+							'archive_link'       => ! empty( $archive_link ) ? esc_attr( $archive_link ) : '.woocommerce-loop-product__link, .woocommerce-loop-product__title a, a.add_to_cart_button',
 							'archive_image'      => ! empty( $archive_image ) ? esc_attr( $archive_image ) : '.attachment-woocommerce_thumbnail',
 							'archive_name'       => ! empty( $archive_name ) ? esc_attr( $archive_name ) : '.woocommerce-loop-product__title',
 							'archive_price'      => ! empty( $archive_price ) ? esc_attr( $archive_price ) : '.price',
@@ -403,6 +410,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								$group              = self::get_setting( 'group', 'yes' );
 								$archive_enable     = self::get_setting( 'archive_enable', 'no' );
 								$archive_position   = self::get_setting( 'archive_position', 'before' );
+								$archive_change_url = self::get_setting( 'archive_change_url', 'no' );
 								$archive_limit      = self::get_setting( 'archive_limit', '10' );
 								$single_layout      = self::get_setting( 'single_layout', 'default' );
 								$single_change_url  = self::get_setting( 'single_change_url', 'no' );
@@ -591,6 +599,16 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                             </td>
                                         </tr>
                                         <tr>
+                                            <th><?php esc_html_e( 'Change link', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+                                                <label> <select name="wpcvs_settings[archive_change_url]">
+                                                        <option value="yes" <?php selected( $archive_change_url, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
+                                                        <option value="no" <?php selected( $archive_change_url, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+                                                    </select> </label>
+                                                <span class="description"><?php esc_html_e( 'Change the product link when choosing attribute term.', 'wpc-variation-swatches' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <th><?php esc_html_e( 'Selector', 'wpc-variation-swatches' ); ?></th>
                                             <td>
                                                 <ul class="wpcvs-selectors">
@@ -600,6 +618,14 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                                         <label>
                                                             <input type="text" class="text large-text" name="wpcvs_settings[archive_product]" value="<?php echo esc_attr( ! empty( $archive_product ) ? $archive_product : self::get_setting( 'archive_product' ) ); ?>"
 																<?php echo( ! empty( $archive_product ) ? 'readonly' : 'placeholder=".product"' ); ?>/>
+                                                        </label>
+                                                    </li>
+                                                    <li>
+                                                        <label><?php printf( /* translators: selector */ esc_html__( 'Product link selector. Default: %s', 'wpc-variation-swatches' ), '<code>.woocommerce-loop-product__link, .woocommerce-loop-product__title a, a.add_to_cart_button</code>' ); ?></label>
+														<?php $archive_link = apply_filters( 'wpcvs_archive_link_selector', '' ); ?>
+                                                        <label>
+                                                            <input type="text" class="text large-text" name="wpcvs_settings[archive_link]" value="<?php echo esc_attr( ! empty( $archive_link ) ? $archive_link : self::get_setting( 'archive_link' ) ); ?>"
+																<?php echo( ! empty( $archive_link ) ? 'readonly' : 'placeholder=".woocommerce-loop-product__link, .woocommerce-loop-product__title a, a.add_to_cart_button"' ); ?>/>
                                                         </label>
                                                     </li>
                                                     <li>
@@ -1235,7 +1261,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					$variations_json      = wp_json_encode( $available_variations );
 					$variations_attr      = function_exists( 'wc_esc_json' ) ? wc_esc_json( $variations_json ) : _wp_specialchars( $variations_json, ENT_QUOTES, 'UTF-8', true );
 					$hide_attrs           = ! empty( $hide ) ? explode( ',', $hide ) : [];
-					$form_class           = $link ? 'variations_form wpcvs_archive wpcvs_link' : 'variations_form wpcvs_archive';
+					$form_class           = $link ? 'variations_form wpcvs_form wpcvs_archive wpcvs_link' : 'variations_form wpcvs_form wpcvs_archive';
 
 					if ( is_array( $attributes ) && ( count( $attributes ) > 0 ) ) {
 						do_action( 'wpcvs_archive_variations_form_above', $product );
