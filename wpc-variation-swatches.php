@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.1.6
+Version: 4.2.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -12,12 +12,12 @@ Requires Plugins: woocommerce
 Requires at least: 4.0
 Tested up to: 6.6
 WC requires at least: 3.0
-WC tested up to: 9.1
+WC tested up to: 9.2
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.1.6' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.2.0' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -127,8 +127,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 
 					// ajax add to cart
-					add_action( 'wp_ajax_wpcvs_add_to_cart', [ $this, 'ajax_add_to_cart' ] );
-					add_action( 'wp_ajax_nopriv_wpcvs_add_to_cart', [ $this, 'ajax_add_to_cart' ] );
+					add_action( 'wc_ajax_wpcvs_add_to_cart', [ $this, 'ajax_add_to_cart' ] );
 
 					// variation
 					add_action( 'woocommerce_product_after_variable_attributes', [ $this, 'add_fields' ], 10, 3 );
@@ -314,7 +313,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 
 					wp_localize_script( 'wpcvs-frontend', 'wpcvs_vars', apply_filters( 'wpcvs_vars', [
-							'ajax_url'           => admin_url( 'admin-ajax.php' ),
+							'wc_ajax_url'        => WC_AJAX::get_endpoint( '%%endpoint%%' ),
 							'nonce'              => wp_create_nonce( 'wpcvs-security' ),
 							'tooltip_library'    => self::get_setting( 'tooltip_library', 'tippy' ),
 							'second_click'       => self::get_setting( 'second_click', 'no' ),

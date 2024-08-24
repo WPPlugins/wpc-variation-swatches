@@ -444,30 +444,32 @@ window.wpcvs = {};
         attributes: JSON.stringify(attributes),
       };
 
-      $.post(wpcvs_vars.ajax_url, data, function(response) {
-        if (response) {
-          if (response.error && response.product_url) {
-            window.location = response.product_url;
-            return;
-          }
+      $.post(wpcvs_vars.wc_ajax_url.toString().
+              replace('%%endpoint%%', 'wpcvs_add_to_cart'), data,
+          function(response) {
+            if (response) {
+              if (response.error && response.product_url) {
+                window.location = response.product_url;
+                return;
+              }
 
-          if ((typeof wc_add_to_cart_params !== 'undefined') &&
-              (wc_add_to_cart_params.cart_redirect_after_add === 'yes')) {
-            window.location = wc_add_to_cart_params.cart_url;
-            return;
-          }
+              if ((typeof wc_add_to_cart_params !== 'undefined') &&
+                  (wc_add_to_cart_params.cart_redirect_after_add === 'yes')) {
+                window.location = wc_add_to_cart_params.cart_url;
+                return;
+              }
 
-          $btn.removeClass('loading').
-              addClass('added').
-              after(wpcvs_vars.view_cart);
-          $(document.body).
-              trigger('added_to_cart',
-                  [response.fragments, response.cart_hash, $btn]).
-              trigger('wc_fragment_refresh');
-        } else {
-          $btn.removeClass('loading').addClass('error');
-        }
-      });
+              $btn.removeClass('loading').
+                  addClass('added').
+                  after(wpcvs_vars.view_cart);
+              $(document.body).
+                  trigger('added_to_cart',
+                      [response.fragments, response.cart_hash, $btn]).
+                  trigger('wc_fragment_refresh');
+            } else {
+              $btn.removeClass('loading').addClass('error');
+            }
+          });
 
       $(document).trigger('wpcvs_add_to_cart', [$btn, $product, attributes]);
     }
