@@ -3,7 +3,7 @@
 Plugin Name: WPC Variation Swatches for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: WPC Variation Swatches is a beautiful color, image, radio and buttons variation swatches for WooCommerce product attributes.
-Version: 4.2.0
+Version: 4.2.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: wpc-variation-swatches
@@ -17,7 +17,7 @@ WC tested up to: 9.2
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.2.0' );
+! defined( 'WPCVS_VERSION' ) && define( 'WPCVS_VERSION', '4.2.1' );
 ! defined( 'WPCVS_LITE' ) && define( 'WPCVS_LITE', __FILE__ );
 ! defined( 'WPCVS_FILE' ) && define( 'WPCVS_FILE', __FILE__ );
 ! defined( 'WPCVS_URI' ) && define( 'WPCVS_URI', plugin_dir_url( __FILE__ ) );
@@ -102,6 +102,10 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					add_filter( 'woocommerce_dropdown_variation_attribute_options_html', [
 						$this,
 						'variation_attribute_options_html'
+					], 199, 2 );
+					add_filter( 'woocommerce_product_get_default_attributes', [
+						$this,
+						'get_default_attributes'
 					], 199, 2 );
 
 					// settings page
@@ -407,6 +411,7 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 								$tooltip_library    = self::get_setting( 'tooltip_library', 'tippy' );
 								$style              = self::get_setting( 'style', 'square' );
 								$group              = self::get_setting( 'group', 'yes' );
+								$default_attributes = self::get_setting( 'default_attributes', 'no' );
 								$archive_enable     = self::get_setting( 'archive_enable', 'no' );
 								$archive_position   = self::get_setting( 'archive_position', 'before' );
 								$archive_change_url = self::get_setting( 'archive_change_url', 'no' );
@@ -484,6 +489,16 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
                                                         <option value="no" <?php selected( $group, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
                                                     </select> </label>
                                                 <span class="description"><?php esc_html_e( 'Enable/disable using group for attribute terms.', 'wpc-variation-swatches' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Select default attributes', 'wpc-variation-swatches' ); ?></th>
+                                            <td>
+                                                <label> <select name="wpcvs_settings[default_attributes]">
+                                                        <option value="yes" <?php selected( $default_attributes, 'yes' ); ?>><?php esc_html_e( 'Yes', 'wpc-variation-swatches' ); ?></option>
+                                                        <option value="no" <?php selected( $default_attributes, 'no' ); ?>><?php esc_html_e( 'No', 'wpc-variation-swatches' ); ?></option>
+                                                    </select> </label>
+                                                <span class="description"><?php esc_html_e( 'Select default attributes automatically if they were not set.', 'wpc-variation-swatches' ); ?></span>
                                             </td>
                                         </tr>
                                         <tr class="heading">
@@ -1199,6 +1214,34 @@ if ( ! function_exists( 'wpcvs_init' ) ) {
 					}
 
 					return apply_filters( 'wpcvs_terms_html', ob_get_clean(), $args ) . $options_html;
+				}
+
+				function get_default_attributes( $default_attributes, $product ) {
+					if ( self::get_setting( 'default_attributes', 'no' ) === 'yes' ) {
+						if ( ! is_admin() && $product->is_type( 'variable' ) && ( $product_variations = $product->get_available_variations() ) && is_array( $product_variations ) && ! empty( $product_variations ) ) {
+							$default_variation            = $product_variations[0];
+							$default_variation_attributes = [];
+
+							foreach ( $default_variation['attributes'] as $key => $value ) {
+								$attr = str_replace( 'attribute_', '', $key );
+
+								if ( empty( $value ) ) {
+									$attributes = $product->get_variation_attributes();
+									$options    = $attributes[ $attr ];
+
+									if ( ! empty( $options ) ) {
+										$default_variation_attributes[ $attr ] = $options[0];
+									}
+								} else {
+									$default_variation_attributes[ $attr ] = $value;
+								}
+							}
+
+							return array_merge( $default_variation_attributes, $default_attributes );
+						}
+					}
+
+					return $default_attributes;
 				}
 
 				function term_custom_columns( $columns ) {
