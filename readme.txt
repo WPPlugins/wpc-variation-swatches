@@ -2,10 +2,8 @@
 Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, wpc, variations, swatches, variation
-Requires at least: 4.0
-Tested up to: 6.8
-Version: 4.3.1
-Stable tag: 4.3.1
+Tested up to: 7.2
+Stable tag: 4.5.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +25,7 @@ Visit our [live demo](https://demo.wpclever.net/wpcvs/ "live demo") here to see 
 - Automatically set button swatches as the default type for all custom attributes
 - Allow multiple selector types in a single product page at users’ preferences
 - Up to 5 types for individual attributes: select, radio, button, color, image
+- Quick edit color/image of terms directly in the terms list via AJAX modal
 - Two elegant styles for bordering: square or rounded
 - Show/hide or choose a position for the tooltips
 - Blur out for inactive variations
@@ -77,6 +76,47 @@ Note: Except for 2 default attributes by WooCommerce (size & color), all other c
 4. Go to WP-admin > Products > Attributes to configure for attributes and terms
 
 == Changelog ==
+
+= 4.5.1 =
+* Fixed: First tap on swatch only showed Tippy.js tooltip without selecting variation on touch devices
+* Updated: Optimized the code
+* Updated: Compatible with WP 7.2 & Woo 11.3
+
+= 4.5.0 =
+* Added: Edit color/image of terms directly in the Value column via AJAX modal
+
+= 4.4.0 =
+* Fixed: Minor CSS/JS issues in the backend
+
+= 4.3.9 =
+* Updated: Compatible with WP 7.1 & Woo 11.1
+
+= 4.3.8 =
+* Fixed: Minor CSS/JS issues in the backend
+* Updated: Compatible with WP 7.0 & Woo 10.9
+
+= 4.3.7 =
+* Updated: Optimized the code
+* Updated: Compatible with WP 7.0 & Woo 10.8
+
+= 4.3.6 =
+* Fixed: Minor CSS/JS issues in the backend
+* Updated: Compatible with WP 6.9 & Woo 10.7
+
+= 4.3.5 =
+* Fixed: Minor CSS/JS issues in the backend
+* Updated: Compatible with WP 6.9 & Woo 10.6
+
+= 4.3.4 =
+* Updated: Optimized the code
+
+= 4.3.3 =
+* Added: Import/export settings
+* Updated: Compatible with WP 6.8 & Woo 10.3
+
+= 4.3.2 =
+* Fixed: Minor CSS/JS issues in the backend
+* Updated: Compatible with WP 6.8 & Woo 9.9
 
 = 4.3.1 =
 * Updated: Optimized the code
